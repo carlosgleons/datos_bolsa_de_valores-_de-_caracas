@@ -28,12 +28,15 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev
 
+      # La clave incluye la imagen del runner: los paquetes compilados (p. ej.
+      # stringi) dependen de librerías del sistema como libicu. Con la clave
+      # fija, al actualizarse ubuntu-latest se restauraba un caché incompatible
+      # y el script fallaba al cargar stringr (libicui18n.so.74 no encontrada).
       - name: Cache paquetes R
         uses: actions/cache@v4
         with:
           path: ${{ env.R_LIBS_USER }}
-          key: r-pkgs-v2-${{ runner.os }}
-          restore-keys: r-pkgs-v2-
+          key: r-pkgs-v3-${{ env.ImageOS }}-${{ env.ImageVersion }}-R4.4.0
 
       - name: Instalar paquetes R
         run: |
