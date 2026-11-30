@@ -3,6 +3,9 @@
 # GitHub Actions version | Corre 6am VET (10am UTC) lunes a viernes
 # ==============================================================================
 
+# Locale UTF-8 para que acentos y símbolos se escriban bien (el runner puede venir en "C")
+invisible(suppressWarnings(Sys.setlocale("LC_CTYPE", "C.UTF-8")))
+
 library(readr)
 library(dplyr)
 library(stringr)
@@ -17,10 +20,21 @@ library(httr)
 
 folder_dat          <- "data/raw"
 tickers_path        <- "TKR.csv"
-splits_path         <- "splits.csv"
+eventos_path        <- "eventos_corporativos.csv"  # reemplaza a splits.csv
 ruta_salida         <- "data"
 fecha_inicio_output <- as.Date("2024-01-01")
 fecha_inicio_corte  <- as.Date("2021-12-31")
+
+# Un precio de cierre solo se toma como observación si ese día hubo
+# operaciones en el mercado regular (líneas R). Los días sin operaciones se
+# rellenan con el último precio negociado YA AJUSTADO. Así, un precio viejo
+# arrastrado a través de un evento corporativo (p. ej. VNA.B jul-ago 2026)
+# queda en la base correcta.
+solo_precios_con_operaciones <- TRUE
+
+# Umbral para alertas de saltos no explicados por eventos registrados
+# (variación diaria del precio ajustado mayor a x2,5 o menor a /2,5)
+umbral_alerta_salto <- 2.5
 
 dir.create(folder_dat,  recursive = TRUE, showWarnings = FALSE)
 dir.create(ruta_salida, recursive = TRUE, showWarnings = FALSE)
@@ -87,10 +101,51 @@ tickers <- read_delim(tickers_path, delim = ";", show_col_types = FALSE) |>
 
 cat("Tickers cargados:", length(tickers), "\n")
 
-splits <- read_csv(splits_path, show_col_types = FALSE) |>
-  mutate(Fecha = as.Date(Fecha))
+# eventos_corporativos.csv es la fuente única de ajustes (y el apéndice).
+# Convención de Factor_precio (por fila con Aplica_ajuste = "SI"):
+#   Factor_precio = Precio de cierre con derecho / Precio teórico ex-derecho
+#   - Precios con Fecha <  Fecha_ex se DIVIDEN por Factor_precio
+#   - Cantidades con Fecha < Fecha_ex se MULTIPLICAN por Factor_precio
+#   - Factor > 1: split, dividendo en acciones, suscripción bajo mercado
+#   - Factor < 1: contrasplit (p. ej. BPV 100:1 -> 0.01)
+#   - Fecha_ex = primera sesión posterior a la Fecha Límite de Transacción
+#     con Beneficio (FLTB)
+# Varios eventos del mismo ticker se acumulan multiplicando sus factores.
+eventos_todos <- read_csv(
+  eventos_path,
+  col_types = cols(.default = col_character()),
+  show_col_types = FALSE
+)
 
-cat("Splits cargados:", nrow(splits), "\n")
+eventos <- eventos_todos |>
+  filter(Aplica_ajuste == "SI") |>
+  transmute(
+    Ticker        = str_trim(Ticker),
+    Fecha_ex      = as.Date(Fecha_ex),
+    Factor_precio = as.numeric(Factor_precio),
+    Tipo_evento
+  )
+
+if (any(is.na(eventos$Fecha_ex)) || any(is.na(eventos$Factor_precio)) ||
+    any(eventos$Factor_precio <= 0)) {
+  stop("CRITICO: eventos_corporativos.csv tiene filas con Aplica_ajuste = SI ",
+       "sin Fecha_ex o con Factor_precio invalido. CSVs NO sobreescritos.")
+}
+
+cat("Eventos corporativos cargados:", nrow(eventos_todos),
+    "| con ajuste aplicado:", nrow(eventos), "\n")
+
+# Divisor acumulado de precio para cada (Ticker, Fecha):
+# producto de los factores de todos los eventos con Fecha_ex posterior.
+calcular_divisor <- function(claves) {
+  claves |>
+    distinct(Ticker, Fecha) |>
+    left_join(eventos |> select(Ticker, Fecha_ex, Factor_precio),
+              by = "Ticker", relationship = "many-to-many") |>
+    mutate(f = if_else(!is.na(Fecha_ex) & Fecha < Fecha_ex, Factor_precio, 1)) |>
+    group_by(Ticker, Fecha) |>
+    summarise(Divisor = prod(f), .groups = "drop")
+}
 
 # ==============================================================================
 # === 4. FUNCIÓN MAESTRA: ONE-PASS READING
@@ -141,7 +196,10 @@ procesar_archivo <- function(path) {
   df_precios <- tibble(
     Fecha  = fecha_archivo,
     Ticker = mat_r[, 3],
-    Precio = suppressWarnings(as.numeric(mat_r[, 5]))
+    Precio   = suppressWarnings(as.numeric(mat_r[, 5])),
+    N_ops    = suppressWarnings(as.integer(mat_r[, 11])),
+    Cantidad = suppressWarnings(as.numeric(mat_r[, 12])),
+    Volumen  = suppressWarnings(as.numeric(mat_r[, 13]))
   )
 
   # --- Operaciones (R + P) ---
@@ -218,11 +276,49 @@ df_indices <- df_indices_raw |>
   )) |>
   rename(IBC = any_of("IG"))
 
-# 7.2 Panel de precios — SOLO días bursátiles reales
+# 7.2 Precios diarios ajustados por eventos corporativos — ANTES del forward-fill
+# Se ajusta cada precio observado según su fecha y luego se rellenan los días
+# sin negociación. Si el ajuste se hiciera después del relleno, un precio viejo
+# arrastrado más allá de la Fecha_ex quedaría sin ajustar (salto artificial).
+df_precios_dia <- df_precios_raw |>
+  group_by(Fecha, Ticker) |>
+  summarise(
+    Precio   = mean(Precio),
+    N_ops    = if (all(is.na(N_ops))) NA_integer_ else sum(N_ops, na.rm = TRUE),
+    Cantidad = sum(Cantidad, na.rm = TRUE),
+    Volumen  = sum(Volumen,  na.rm = TRUE),
+    .groups  = "drop"
+  )
+
+if (solo_precios_con_operaciones) {
+  # Línea R con 0 operaciones = cierre no negociado (precio de referencia viejo)
+  df_precios_dia <- df_precios_dia |>
+    mutate(Precio = if_else(!is.na(N_ops) & N_ops == 0L, NA_real_, Precio))
+}
+
+# Cierre incoherente con lo negociado ese día: si el precio de cierre difiere
+# más de 3x del precio promedio del día (Volumen / Cantidad), el cierre es un
+# precio de referencia viejo (caso FFV.B 2024 tras su aumento de capital) y se
+# usa el promedio negociado.
+df_precios_dia <- df_precios_dia |>
+  mutate(
+    VWAP   = if_else(Cantidad > 0 & Volumen > 0, Volumen / Cantidad, NA_real_),
+    Precio = if_else(!is.na(Precio) & !is.na(VWAP) &
+                       (Precio / VWAP > 3 | Precio / VWAP < 1 / 3),
+                     VWAP, Precio)
+  ) |>
+  select(-VWAP)
+
+df_precios_aj <- df_precios_dia |>
+  left_join(calcular_divisor(df_precios_dia), by = c("Ticker", "Fecha")) |>
+  mutate(Precio = Precio / Divisor)
+
+# 7.3 Panel de precios — SOLO días bursátiles reales
 # left_join (no full_join + complete): no se fabrican filas de fines de semana
 # ni feriados. El forward-fill aplica solo entre días con datos de mercado.
-df_panel <- df_precios_raw |>
-  pivot_wider(names_from = Ticker, values_from = Precio, values_fn = mean) |>
+df_panel <- df_precios_aj |>
+  select(Fecha, Ticker, Precio) |>
+  pivot_wider(names_from = Ticker, values_from = Precio) |>
   left_join(df_indices, by = "Fecha") |>
   arrange(Fecha)
 
@@ -239,24 +335,8 @@ df_panel <- df_panel |>
   # Forward-fill: ticker sin precio ese día usa el último precio negociado
   fill(all_of(tickers_presentes), .direction = "down")
 
-# 7.3 Splits de precio desde splits.csv
-# Cada fila ajusta precios históricos ANTES de la fecha del evento corporativo
+# Los precios del panel ya vienen ajustados por eventos (7.2)
 df_precios_bs <- df_panel
-
-for (i in seq_len(nrow(splits))) {
-  tkr    <- splits$Ticker[i]
-  fecha  <- splits$Fecha[i]
-  factor <- splits$Factor[i]
-  tipo   <- splits$Tipo[i]
-  if (!tkr %in% names(df_precios_bs)) next
-  col <- sym(tkr)
-  df_precios_bs <- df_precios_bs |>
-    mutate(!!col := case_when(
-      tipo == "precio_mult" & Fecha < fecha ~ !!col * factor,
-      tipo == "precio_div"  & Fecha < fecha ~ !!col / factor,
-      TRUE                                  ~ !!col
-    ))
-}
 
 # 7.4 Precios en USD
 # TC no se convierte: es la tasa de cambio (Bs/USD), no un precio en Bs
@@ -267,12 +347,12 @@ tickers_a_convertir <- setdiff(names(df_precios_bs), cols_no_convertir)
 df_precios_usd <- df_precios_bs |>
   mutate(across(
     all_of(tickers_a_convertir),
-    ~ if_else(!is.na(TC) & TC > 0, round(.x / TC, 2), NA_real_)
+    ~ if_else(!is.na(TC) & TC > 0, .x / TC, NA_real_)
   ))
 
 # 7.5 Redondeo consistente
-#   Bs:      2 decimales (céntimos de bolívar)
-#   USD:     4 decimales (captura fracciones de centavo para acciones baratas)
+#   Bs:      4 decimales (los precios ajustados hacia atrás pueden ser < Bs 1)
+#   USD:     6 decimales (acciones baratas en 2024 valen fracciones de centavo)
 #   TC:      4 decimales
 #   Índices: 2 decimales
 df_precios_bs <- df_precios_bs |>
@@ -281,7 +361,7 @@ df_precios_bs <- df_precios_bs |>
     IBC = round(IBC, 2),
     IF  = round(IF,  2),
     II  = round(II,  2),
-    across(all_of(tickers_presentes), ~ round(.x, 2))
+    across(all_of(tickers_presentes), ~ round(.x, 4))
   )
 
 df_precios_usd <- df_precios_usd |>
@@ -290,8 +370,31 @@ df_precios_usd <- df_precios_usd |>
     IBC = round(IBC, 2),
     IF  = round(IF,  2),
     II  = round(II,  2),
-    across(all_of(tickers_a_convertir), ~ round(.x, 2))
+    across(all_of(tickers_a_convertir), ~ round(.x, 6))
   )
+
+# 7.6 Alertas: saltos diarios del precio ajustado (solo días negociados) que
+# podrían ser eventos corporativos aún no registrados en eventos_corporativos.csv
+alertas_saltos <- df_precios_aj |>
+  filter(!is.na(Precio), Precio > 0) |>
+  arrange(Ticker, Fecha) |>
+  group_by(Ticker) |>
+  mutate(
+    Fecha_anterior  = lag(Fecha),
+    Precio_anterior = lag(Precio),
+    Ratio           = Precio / Precio_anterior
+  ) |>
+  ungroup() |>
+  filter(!is.na(Ratio),
+         Ratio > umbral_alerta_salto | Ratio < 1 / umbral_alerta_salto,
+         Fecha >= fecha_inicio_output) |>
+  transmute(Ticker, Fecha_anterior, Fecha,
+            Precio_anterior = round(Precio_anterior, 4),
+            Precio          = round(Precio, 4),
+            Ratio           = round(Ratio, 4))
+
+cat("Alertas de saltos (precio ajustado, x", umbral_alerta_salto, "):",
+    nrow(alertas_saltos), "\n")
 
 # ==============================================================================
 # === 8. OPERACIONES
@@ -306,19 +409,12 @@ df_ops <- df_ops_raw |>
     .groups = "drop"
   )
 
-# Splits en cantidades (inverso al precio: precio ÷ N → cantidad × N)
-for (i in seq_len(nrow(splits))) {
-  tkr   <- splits$Ticker[i]
-  fecha <- splits$Fecha[i]
-  fac   <- splits$Factor[i]
-  tipo  <- splits$Tipo[i]
-  df_ops <- df_ops |>
-    mutate(Cant_Total = case_when(
-      Ticker == tkr & tipo == "precio_mult" & Fecha < fecha ~ Cant_Total / fac,
-      Ticker == tkr & tipo == "precio_div"  & Fecha < fecha ~ Cant_Total * fac,
-      TRUE ~ Cant_Total
-    ))
-}
+# Eventos en cantidades (inverso al precio: precio ÷ F → cantidad × F)
+# El volumen en Bs no cambia: precio ajustado × cantidad ajustada = monto real.
+df_ops <- df_ops |>
+  left_join(calcular_divisor(df_ops), by = c("Ticker", "Fecha")) |>
+  mutate(Cant_Total = Cant_Total * Divisor) |>
+  select(-Divisor)
 
 # Volumen USD + redondeo
 # Días sin operaciones quedan en 0 (no NA) — sumas de columna funcionan directamente
@@ -379,6 +475,64 @@ write_csv(filtrar(ops_por_dia),    file.path(ruta_salida, "operaciones.csv"))
 write_csv(filtrar(cant_por_dia),   file.path(ruta_salida, "cantidades.csv"))
 write_csv(filtrar(volumen_bs),     file.path(ruta_salida, "volumen_bs.csv"))
 write_csv(filtrar(volumen_usd),    file.path(ruta_salida, "volumen_usd.csv"))
+write_csv(alertas_saltos,          file.path(ruta_salida, "alertas_saltos.csv"), na = "")
+
+# ==============================================================================
+# === 10b. APÉNDICE DE EVENTOS CORPORATIVOS (generado desde eventos_corporativos.csv)
+# ==============================================================================
+
+fmt_num <- function(x, dec = 2) {
+  x <- suppressWarnings(as.numeric(x))
+  ifelse(is.na(x), "",
+         formatC(x, format = "f", digits = dec, big.mark = ".", decimal.mark = ","))
+}
+fmt_fac <- function(x) {
+  x <- suppressWarnings(as.numeric(x))
+  ifelse(is.na(x), "", str_trim(formatC(x, format = "fg", digits = 7, decimal.mark = ",")))
+}
+celda <- function(x) str_replace_all(coalesce(x, ""), "\\|", "/")
+
+filas_md <- function(df) {
+  if (nrow(df) == 0) return("_(ninguno)_")
+  c(
+    "| Ticker | Fecha ex | Evento | Detalle | Acciones antes -> despu\u00e9s | Cierre -> te\u00f3rico BVC | Factor | Confianza | Fuente |",
+    "|---|---|---|---|---|---|---|---|---|",
+    sprintf("| %s | %s | %s | %s | %s -> %s | %s -> %s | %s | %s | [BVC](%s) |",
+            df$Ticker, coalesce(df$Fecha_ex, "-"), celda(df$Tipo_evento), celda(df$Descripcion),
+            fmt_num(df$Acciones_antes, 0), fmt_num(df$Acciones_despues, 0),
+            fmt_num(df$Precio_cierre_ref), if_else(is.na(df$Precio_teorico_BVC), "-", fmt_num(df$Precio_teorico_BVC)),
+            fmt_fac(df$Factor_precio), df$Confianza, df$Fuente)
+  )
+}
+
+ev_si <- eventos_todos |> filter(Aplica_ajuste == "SI") |> arrange(Ticker, Fecha_ex)
+ev_no <- eventos_todos |> filter(Aplica_ajuste != "SI") |> arrange(Ticker, Fecha_ex)
+
+apendice <- c(
+  "# Ap\u00e9ndice - Eventos corporativos que afectan precio y valoraci\u00f3n",
+  "",
+  paste0("_Generado autom\u00e1ticamente desde `eventos_corporativos.csv` el ",
+         format(Sys.Date(), "%Y-%m-%d"), "._"),
+  "",
+  "**M\u00e9todo.** `Factor` = precio de cierre con derecho / precio te\u00f3rico ex-derecho.",
+  "Los precios anteriores a la *Fecha ex* se dividen por el factor (las cantidades se multiplican),",
+  "de modo que toda la serie queda expresada en la base accionaria vigente hoy. Varios eventos se acumulan.",
+  "Factor < 1 = contrasplit. *Fecha ex* = primera sesi\u00f3n posterior a la Fecha L\u00edmite de Transacci\u00f3n con Beneficio (FLTB).",
+  "Los dividendos en efectivo no se ajustan (la serie es de precio, no de retorno total).",
+  "",
+  "## Eventos aplicados al ajuste",
+  "",
+  filas_md(ev_si),
+  "",
+  "## Eventos revisados sin ajuste (pendientes o sin efecto en el precio)",
+  "",
+  filas_md(ev_no),
+  "",
+  "Notas por evento: ver la columna `Notas` de `eventos_corporativos.csv`."
+)
+con_md <- file(file.path(ruta_salida, "APENDICE_EVENTOS_CORPORATIVOS.md"), open = "w", encoding = "UTF-8")
+writeLines(enc2utf8(apendice), con_md)
+close(con_md)
 
 # ==============================================================================
 # === 11. METADATA
@@ -394,6 +548,8 @@ metadata <- tibble(
     "fecha_mas_antigua",
     "dias_bursatiles_publicados",
     "tickers_activos",
+    "eventos_corporativos_aplicados",
+    "alertas_saltos",
     "generado_utc"
   ),
   valor = c(
@@ -402,6 +558,8 @@ metadata <- tibble(
     format(min(precios_filtrados$Fecha),        "%Y-%m-%d"),
     as.character(nrow(precios_filtrados)),
     as.character(length(tickers_presentes)),
+    as.character(nrow(eventos)),
+    as.character(nrow(alertas_saltos)),
     format(Sys.time(),                          "%Y-%m-%d %H:%M:%S UTC")
   )
 )

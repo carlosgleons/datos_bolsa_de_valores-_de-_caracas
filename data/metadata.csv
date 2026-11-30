@@ -4,4 +4,6 @@ fecha_mas_reciente,2026-11-10
 fecha_mas_antigua,2024-01-02
 dias_bursatiles_publicados,680
 tickers_activos,44
-generado_utc,2026-11-11 17:43:11 UTC
+eventos_corporativos_aplicados,24
+alertas_saltos,1
+generado_utc,2026-11-30 14:47:19 UTC
