@@ -1,6 +1,6 @@
 # Apéndice - Eventos corporativos que afectan precio y valoración
 
-_Generado automáticamente desde `eventos_corporativos.csv` el 2026-12-03._
+_Generado automáticamente desde `eventos_corporativos.csv` el 2026-12-04._
 
 **Método.** `Factor` = precio de cierre con derecho / precio teórico ex-derecho.
 Los precios anteriores a la *Fecha ex* se dividen por el factor (las cantidades se multiplican),
