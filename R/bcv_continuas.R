@@ -34,6 +34,12 @@ bcv_continua <- function(d) {
            factor_aplicado = factor, es_monto = es_monto)
 }
 
+# Saltos oficiales documentados (no son errores de unidad).
+SALTOS_DOCUMENTADOS <- tribble(
+  ~patron_serie,           ~fecha,                 ~motivo,
+  "^tc_usd_historico_",    as.Date("2018-01-30"),  "Convenio Cambiario N° 39 (G.O. 41.329): de 10 a 3.345 Bs.F/US$"
+)
+
 # Control de calidad: en la versión continua, ningún cambio entre dos
 # observaciones consecutivas de una serie de montos debería parecerse a una
 # reconversión olvidada (x1.000 o más). Devuelve las sospechas.
@@ -47,5 +53,7 @@ bcv_saltos_sospechosos <- function(continua, umbral = 50, max_dias = 45) {
     mutate(razon = valor / lag(valor), dias = as.numeric(fecha - lag(fecha))) |>
     ungroup() |>
     filter(!is.na(razon), dias <= max_dias, razon > umbral | razon < 1 / umbral) |>
+    filter(!map2_lgl(serie, fecha, function(s, f)
+      any(str_detect(s, SALTOS_DOCUMENTADOS$patron_serie) & f == SALTOS_DOCUMENTADOS$fecha))) |>
     select(serie, fecha, valor, razon, archivo)
 }

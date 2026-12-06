@@ -138,7 +138,7 @@ fecha,serie,valor,unidad,provisional,archivo
 2025-05-01,inpc_alimentos_y_bebidas_no_alcoholicas_indice,200112400418157,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_3.xls
 2025-06-01,inpc_alimentos_y_bebidas_no_alcoholicas_indice,219528602121786.97,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_3.xls
 2025-07-01,inpc_alimentos_y_bebidas_no_alcoholicas_indice,252785034215028,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_3.xls
-2025-08-01,inpc_alimentos_y_bebidas_no_alcoholicas_indice,296562474174894,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_3.xls
+2025-08-01,inpc_alimentos_y_bebidas_no_alcoholicas_indice,296562474174894,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_3.xls
 2025-09-01,inpc_alimentos_y_bebidas_no_alcoholicas_indice,365697619798001,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_3.xls
 2025-10-01,inpc_alimentos_y_bebidas_no_alcoholicas_indice,467703726376235,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_3.xls
 2025-11-01,inpc_alimentos_y_bebidas_no_alcoholicas_indice,573854151903320,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_3.xls
@@ -215,7 +215,7 @@ fecha,serie,valor,unidad,provisional,archivo
 2018-11-01,inpc_alimentos_y_bebidas_no_alcoholicas_var_mensual,136.3720001452441,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2018-12-01,inpc_alimentos_y_bebidas_no_alcoholicas_var_mensual,98.19399994389727,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2019-01-01,inpc_alimentos_y_bebidas_no_alcoholicas_var_mensual,203.99100002819574,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
-2019-02-01,inpc_alimentos_y_bebidas_no_alcoholicas_var_mensual,116.49099999576703,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
+2019-02-01,inpc_alimentos_y_bebidas_no_alcoholicas_var_mensual,116.49099999576703,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_1.xls
 2019-03-01,inpc_alimentos_y_bebidas_no_alcoholicas_var_mensual,32.740000002334654,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2019-04-01,inpc_alimentos_y_bebidas_no_alcoholicas_var_mensual,29.274999998359988,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2019-05-01,inpc_alimentos_y_bebidas_no_alcoholicas_var_mensual,38.8,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
@@ -465,7 +465,7 @@ fecha,serie,valor,unidad,provisional,archivo
 2026-10-01,inpc_alquiler_de_vivienda_indice,5041513709950.804,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_3.xls
 2026-11-01,inpc_alquiler_de_vivienda_indice,5213026006363.326,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_3.xls
 2014-01-01,inpc_alquiler_de_vivienda_var_mensual,1.2,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
-2014-02-01,inpc_alquiler_de_vivienda_var_mensual,1.2,<c3><ad>ndice (dic 2007 = ,FALSE,2026-12-06_4_5_1.xls
+2014-02-01,inpc_alquiler_de_vivienda_var_mensual,1.2,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2014-03-01,inpc_alquiler_de_vivienda_var_mensual,1.5,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2014-04-01,inpc_alquiler_de_vivienda_var_mensual,1.4,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2014-05-01,inpc_alquiler_de_vivienda_var_mensual,1.5,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
@@ -796,9 +796,9 @@ fecha,serie,valor,unidad,provisional,archivo
 2015-08-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,17.5,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2015-09-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,14.2,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2015-10-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,12,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
-2015-11-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,9.4,<c3><ad>ndice (dic 2007 = ,FALSE,2026-12-06_4_5_1.xls
+2015-11-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,9.4,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2015-12-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,8.6,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
-2016-01-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,12.353729999816295,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_1.xls
+2016-01-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,12.353729999816295,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2016-02-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,27.528530787090006,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2016-03-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,10.70782958755882,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2016-04-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,11.789093351553532,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
@@ -926,10 +926,10 @@ fecha,serie,valor,unidad,provisional,archivo
 2026-06-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,13.8,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-07-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,21.6,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-08-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,8.9,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
-2026-09-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,7.2,% variacndice (dic 2007 = ,TRUE,2026-12-06_4_5_1.xls
+2026-09-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,7.2,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-10-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,7.3,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-11-01,inpc_bebidas_alcoholicas_y_tabaco_var_mensual,3.1,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
-2014-01-01,inpc_bienes_y_servicios_diversos_indice,480.9,% variacndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
+2014-01-01,inpc_bienes_y_servicios_diversos_indice,480.9,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-02-01,inpc_bienes_y_servicios_diversos_indice,492.3,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-03-01,inpc_bienes_y_servicios_diversos_indice,502.1,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-04-01,inpc_bienes_y_servicios_diversos_indice,512.7,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
@@ -1394,7 +1394,7 @@ fecha,serie,valor,unidad,provisional,archivo
 2026-09-01,inpc_comunicaciones_indice,37578612532271.87,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_3.xls
 2026-10-01,inpc_comunicaciones_indice,39550190531170.71,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_3.xls
 2026-11-01,inpc_comunicaciones_indice,41006033044623.09,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_3.xls
-2014-01-01,inpc_comunicaciones_var_mensual,2,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
+2014-01-01,inpc_comunicaciones_var_mensual,2,% variaci<c3><b3>n 2007 = ,FALSE,2026-12-06_4_5_1.xls
 2014-02-01,inpc_comunicaciones_var_mensual,0.5,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2014-03-01,inpc_comunicaciones_var_mensual,0.7,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2014-04-01,inpc_comunicaciones_var_mensual,0.7,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
@@ -2174,7 +2174,7 @@ fecha,serie,valor,unidad,provisional,archivo
 1950-03-01,inpc_general_caracas_indice,0.02841795,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_1_7.xls
 1950-04-01,inpc_general_caracas_indice,0.02841795,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_1_7.xls
 1950-05-01,inpc_general_caracas_indice,0.02854944,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_1_7.xls
-1950-06-01,inpc_general_caracas_indice,0.02881375,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_1_7.xls
+1950-06-01,inpc_general_caracas_indice,0.02881375,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_1_7.xls
 1950-07-01,inpc_general_caracas_indice,0.02894657,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_1_7.xls
 1950-08-01,inpc_general_caracas_indice,0.02947518,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_1_7.xls
 1950-09-01,inpc_general_caracas_indice,0.02973949,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_1_7.xls
@@ -4767,14 +4767,14 @@ fecha,serie,valor,unidad,provisional,archivo
 2026-04-01,inpc_restaurantes_y_hoteles_var_mensual,9.6,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-05-01,inpc_restaurantes_y_hoteles_var_mensual,7.1,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-06-01,inpc_restaurantes_y_hoteles_var_mensual,13.8,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
-2026-07-01,inpc_restaurantes_y_hoteles_var_mensual,18,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_1.xls
+2026-07-01,inpc_restaurantes_y_hoteles_var_mensual,18,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-08-01,inpc_restaurantes_y_hoteles_var_mensual,9.5,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-09-01,inpc_restaurantes_y_hoteles_var_mensual,8.6,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-10-01,inpc_restaurantes_y_hoteles_var_mensual,6.4,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-11-01,inpc_restaurantes_y_hoteles_var_mensual,4.2,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2014-01-01,inpc_salud_indice,411.1,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-02-01,inpc_salud_indice,427.8,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
-2014-03-01,inpc_salud_indice,440.5,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
+2014-03-01,inpc_salud_indice,440.5,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_3.xls
 2014-04-01,inpc_salud_indice,456.4,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-05-01,inpc_salud_indice,473.3,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-06-01,inpc_salud_indice,484.7,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
@@ -4796,7 +4796,7 @@ fecha,serie,valor,unidad,provisional,archivo
 2015-10-01,inpc_salud_indice,1037.2,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2015-11-01,inpc_salud_indice,1142.1,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2015-12-01,inpc_salud_indice,1196.3,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
-2016-01-01,inpc_salud_indice,1280,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_3.xls
+2016-01-01,inpc_salud_indice,1280,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2016-02-01,inpc_salud_indice,1368,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2016-03-01,inpc_salud_indice,1551.6,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2016-04-01,inpc_salud_indice,1714,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
@@ -5079,12 +5079,12 @@ fecha,serie,valor,unidad,provisional,archivo
 2026-06-01,inpc_salud_var_mensual,14.8,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-07-01,inpc_salud_var_mensual,21.5,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-08-01,inpc_salud_var_mensual,8.9,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
-2026-09-01,inpc_salud_var_mensual,7.8,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_1.xls
+2026-09-01,inpc_salud_var_mensual,7.8,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-10-01,inpc_salud_var_mensual,6,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-11-01,inpc_salud_var_mensual,4.1,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2014-01-01,inpc_servicios_de_educacion_indice,392.1,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-02-01,inpc_servicios_de_educacion_indice,402.5,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
-2014-03-01,inpc_servicios_de_educacion_indice,409.6,<c3><ad>ndice (dic 2007 al 00),FALSE,2026-12-06_4_5_3.xls
+2014-03-01,inpc_servicios_de_educacion_indice,409.6,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-04-01,inpc_servicios_de_educacion_indice,414.4,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-05-01,inpc_servicios_de_educacion_indice,419.2,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-06-01,inpc_servicios_de_educacion_indice,430.6,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
@@ -5379,7 +5379,7 @@ fecha,serie,valor,unidad,provisional,archivo
 2025-08-01,inpc_servicios_de_educacion_var_mensual,16.9,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2025-09-01,inpc_servicios_de_educacion_var_mensual,34.2,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2025-10-01,inpc_servicios_de_educacion_var_mensual,27.7,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
-2025-11-01,inpc_servicios_de_educacion_var_mensual,18.5,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_1.xls
+2025-11-01,inpc_servicios_de_educacion_var_mensual,18.5,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2025-12-01,inpc_servicios_de_educacion_var_mensual,13.3,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2026-01-01,inpc_servicios_de_educacion_var_mensual,28.2,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
 2026-02-01,inpc_servicios_de_educacion_var_mensual,16.1,% variaci<c3><b3>n mensual,TRUE,2026-12-06_4_5_1.xls
@@ -5396,7 +5396,7 @@ fecha,serie,valor,unidad,provisional,archivo
 2014-02-01,inpc_servicios_de_vivienda_excepto_telefono_indice,171.4,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-03-01,inpc_servicios_de_vivienda_excepto_telefono_indice,183.3,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-04-01,inpc_servicios_de_vivienda_excepto_telefono_indice,196.5,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
-2014-05-01,inpc_servicios_de_vivienda_excepto_telefono_indice,200.6,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_3.xls
+2014-05-01,inpc_servicios_de_vivienda_excepto_telefono_indice,200.6,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-06-01,inpc_servicios_de_vivienda_excepto_telefono_indice,201.8,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-07-01,inpc_servicios_de_vivienda_excepto_telefono_indice,200,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
 2014-08-01,inpc_servicios_de_vivienda_excepto_telefono_indice,216.1,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_3.xls
@@ -5549,7 +5549,7 @@ fecha,serie,valor,unidad,provisional,archivo
 2026-11-01,inpc_servicios_de_vivienda_excepto_telefono_indice,44017970466361.59,<c3><ad>ndice (dic 2007 = 100),TRUE,2026-12-06_4_5_3.xls
 2014-01-01,inpc_servicios_de_vivienda_excepto_telefono_var_mensual,0.5,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2014-02-01,inpc_servicios_de_vivienda_excepto_telefono_var_mensual,-0.2,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
-2014-03-01,inpc_servicios_de_vivienda_excepto_telefono_var_mensual,6.9,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
+2014-03-01,inpc_servicios_de_vivienda_excepto_telefono_var_mensual,6.9,<c3><ad>ndice (dic 2007 = 100),FALSE,2026-12-06_4_5_1.xls
 2014-04-01,inpc_servicios_de_vivienda_excepto_telefono_var_mensual,7.2,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2014-05-01,inpc_servicios_de_vivienda_excepto_telefono_var_mensual,2.1,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls
 2014-06-01,inpc_servicios_de_vivienda_excepto_telefono_var_mensual,0.6,% variaci<c3><b3>n mensual,FALSE,2026-12-06_4_5_1.xls

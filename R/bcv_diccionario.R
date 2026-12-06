@@ -46,6 +46,11 @@ describir_serie <- function(serie) {
   out$descripcion_es[i] <- paste0("Tipo de cambio de referencia, bolívares por ", MONEDAS[m[i, 2]], ", ", m[i, 3])
   out$descripcion_en[i] <- paste0("Reference exchange rate, bolívares per ", MONEDAS_EN[m[i, 2]], ", ",
                                   if_else(m[i, 3] == "compra", "bid", "ask"))
+  i <- serie %in% c("tc_usd_historico_compra", "tc_usd_historico_venta")
+  out$descripcion_es[i] <- paste0("Tipo de cambio de referencia Bs/US$ (serie histórica BCV), ",
+                                  str_remove(serie[i], "tc_usd_historico_"))
+  out$descripcion_en[i] <- paste0("Reference exchange rate Bs/US$ (BCV historical series), ",
+                                  if_else(str_ends(serie[i], "compra"), "bid", "ask"))
   m <- str_match(serie, "^cotiz_([a-z]{3})_usd_(compra|venta)$")
   i <- !is.na(m[, 1])
   out$descripcion_es[i] <- paste0("Cotización internacional del ", MONEDAS[m[i, 2]], " frente al dólar, ", m[i, 3])

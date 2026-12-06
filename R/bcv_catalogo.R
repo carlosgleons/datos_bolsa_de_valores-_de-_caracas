@@ -32,6 +32,16 @@ bcv_fuentes <- list(
     },
     parsers = list("2_1_2[a-d][0-9]{2}_smc" = parse_tc_smc)
   ),
+  tc_historico = list(
+    frecuencia = "diaria",
+    nombre    = "Tipo de cambio de referencia Bs/US$, serie histórica",
+    pagina    = "estadisticas/otras-monedas",
+    patron    = "2_1_1_tdc\\.xlsx?$",
+    paginado  = FALSE,
+    conservar = "todas",
+    refrescar = function(url) TRUE,
+    parsers = list("2_1_1_tdc" = parse_tc_historico)
+  ),
   tasas_informativas = list(
     frecuencia = "diaria",
     nombre    = "Tasas informativas del sistema bancario",

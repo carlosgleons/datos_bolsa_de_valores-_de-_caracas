@@ -361,3 +361,29 @@ parse_base_1997_2000 <- function(f) {
            unidad = paste0(escala_desde_titulo(titulo), "Bs (hasta 2007)"), frecuencia = "semanal") |>
     esquema(f, excel_sheets(f)[1])
 }
+
+# ------------------------------------------------------------------------------
+# 6. Tipo de cambio de referencia Bs/US$, serie histórica (una hoja por año)
+#    La fecha es la de liquidación (fecha valor), según la nota 1/ del archivo.
+#    Cada fila está en la expresión monetaria vigente en su fecha (la hoja
+#    2018 cambia de Bs.F a Bs.S el 20-08-2018).
+# ------------------------------------------------------------------------------
+parse_tc_historico <- function(f) {
+  hojas <- excel_sheets(f)
+  hojas <- hojas[str_detect(hojas, "^\\d{4}$")]
+  map_dfr(hojas, function(h) {
+    x <- leer_texto(f, h)
+    if (ncol(x) < 3) return(NULL)
+    enc <- tolower(paste(unlist(x[1:8, 2:3]), collapse = " "))
+    if (!str_detect(enc, "compra") || !str_detect(enc, "venta")) {
+      stop("Formato inesperado en ", basename(f), " hoja ", h, ": no se encontraron COMPRA y VENTA")
+    }
+    fechas <- fecha_bcv(x$c1); ok <- !is.na(fechas)
+    tibble(fecha = fechas[ok], compra = num(x$c2[ok]), venta = num(x$c3[ok]),
+           provisional = es_provisional(x$c1[ok])) |>
+      pivot_longer(c(compra, venta), names_to = "lado", values_to = "valor") |>
+      mutate(serie = paste0("tc_usd_historico_", lado),
+             unidad = paste(expresion_vigente(fecha), "por USD"), frecuencia = "diaria") |>
+      esquema(f, h)
+  })
+}
