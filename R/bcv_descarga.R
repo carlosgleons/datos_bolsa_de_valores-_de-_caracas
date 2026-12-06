@@ -80,6 +80,20 @@ bcv_enlaces <- function(ruta_pagina, patron = "\\.xlsx?$") {
     distinct(url, .keep_all = TRUE)
 }
 
+# Igual que bcv_enlaces(), pero recorre la paginación de la página (?page=N).
+bcv_enlaces_paginado <- function(ruta_pagina, patron = "\\.xlsx?$", max_paginas = 30) {
+  base <- sub("\\?.*$", "", ruta_pagina)
+  out  <- list()
+  for (p in 0:(max_paginas - 1)) {
+    ruta <- if (p == 0) base else paste0(base, "?page=", p)
+    e <- bcv_enlaces(ruta, patron)
+    if (nrow(e) == 0 || (length(out) && all(e$url %in% bind_rows(out)$url))) break
+    out[[length(out) + 1]] <- e
+    Sys.sleep(1)
+  }
+  bind_rows(out) |> distinct(url, .keep_all = TRUE)
+}
+
 bcv_registro <- function() {
   if (!file.exists(BCV_REGISTRO)) {
     return(tibble(fecha_descarga = character(), serie = character(), url = character(),
@@ -90,7 +104,11 @@ bcv_registro <- function() {
 
 # Descarga un archivo y guarda copia fechada solo si su contenido cambió.
 # Devuelve la ruta de la copia local vigente (nueva o anterior).
-bcv_descargar <- function(url, serie, fecha = Sys.Date()) {
+# conservar = "ultima": borra la copia anterior del mismo archivo (para
+# archivos diarios que solo agregan filas); el registro guarda igual el hash
+# de cada versión.
+bcv_descargar <- function(url, serie, fecha = Sys.Date(), conservar = c("todas", "ultima")) {
+  conservar <- match.arg(conservar)
   r     <- bcv_get(url)
   bytes <- content(r, as = "raw")
   if (length(bytes) < 512) stop("BCV: archivo vacío o truncado: ", url)
@@ -103,9 +121,17 @@ bcv_descargar <- function(url, serie, fecha = Sys.Date()) {
   }
 
   nombre  <- URLdecode(basename(sub("\\?.*$", "", url)))
+  cd <- headers(r)[["content-disposition"]]
+  if (!grepl("\\.[A-Za-z0-9]{2,5}$", nombre) && !is.null(cd)) {
+    nombre <- str_match(cd, 'filename="?([^";]+)')[, 2]
+  }
   destino <- file.path(BCV_RAW_DIR, serie, paste0(format(fecha, "%Y-%m-%d"), "_", nombre))
   dir.create(dirname(destino), recursive = TRUE, showWarnings = FALSE)
   writeBin(bytes, destino)
+  if (conservar == "ultima" && nrow(previo) == 1 && file.exists(previo$archivo_local) &&
+      previo$archivo_local != destino) {
+    file.remove(previo$archivo_local)
+  }
 
   fila <- tibble(fecha_descarga = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
                  serie = serie, url = url, archivo_local = destino,
