@@ -85,5 +85,6 @@ bcv_diccionario <- function(publicadas, registro) {
     left_join(ult_desc, by = "fuente") |>
     mutate(pagina_bcv = paste0(BCV_BASE, "/", map_chr(fuente, ~ bcv_fuentes[[.x]]$pagina)),
            transformacion = "ninguna (valor tal como lo publica el BCV)") |>
-    relocate(serie, descripcion_es, descripcion_en, fuente, pagina_bcv, frecuencia)
+    relocate(serie, descripcion_es, descripcion_en, fuente, pagina_bcv, frecuencia) |>
+    (\(x) x[order(x$fuente, x$serie, method = "radix"), ])()
 }

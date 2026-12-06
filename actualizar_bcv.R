@@ -18,6 +18,9 @@
 suppressPackageStartupMessages({
   library(readr)
 })
+# Los scripts tienen acentos en UTF-8; en una sesión con idioma "C" R los
+# leería como bytes sueltos y escribiría "<c3><b3>" en los CSV.
+if (!isTRUE(l10n_info()[["UTF-8"]])) invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
 for (f in c("R/bcv_descarga.R", "R/bcv_parsers.R", "R/bcv_catalogo.R",
             "R/bcv_continuas.R", "R/bcv_diccionario.R")) source(f)
 
@@ -27,7 +30,9 @@ dir.create(DIR_SALIDA, recursive = TRUE, showWarnings = FALSE)
 
 # La frecuencia va en el diccionario, no en cada fila.
 escribir <- function(d, ruta) {
-  d <- d |> arrange(serie, fecha) |> select(-any_of("frecuencia"))
+  # Orden independiente del idioma del sistema (radix = orden C), para que
+  # los diffs diarios muestren solo cambios reales
+  d <- d[order(d$serie, d$fecha, method = "radix"), ] |> select(-any_of("frecuencia"))
   if (all(is.na(d$fecha_operacion))) d <- select(d, -fecha_operacion)
   write_csv(d, ruta, na = "")
 }
