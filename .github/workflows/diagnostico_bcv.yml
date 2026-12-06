@@ -4,7 +4,7 @@ name: Diagnóstico BCV (temporal, solo rama de desarrollo)
 #      sin desactivar la verificación SSL;
 #   2. que www.bcv.org.ve responde a los runners;
 #   3. guarda las páginas y los Excel de la Fase 1 para desarrollar parsers.
-# Se elimina antes de fusionar a main. (v2: tiempos cortos, guarda resultados parciales)
+# Se elimina antes de fusionar a main. (v3: tiempos cortos, guarda resultados parciales, rebase antes del push)
 on:
   push:
     branches: [claude/eager-pasteur-azd1hq]
@@ -66,4 +66,4 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add _diagnostico
           git commit -m "diagnóstico BCV desde runner de GitHub" || exit 0
-          git push origin HEAD:${{ github.ref_name }}
+          for i in 1 2 3 4; do git pull --rebase -q origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }} && break; sleep 5; done
