@@ -5,10 +5,6 @@ on:
   schedule:
     - cron: '37 22 * * 1-5'   # 18:37 en Caracas, después de la publicación diaria del tipo de cambio
   workflow_dispatch:
-  # TEMPORAL (quitar antes de fusionar a main): prueba del flujo en la rama de desarrollo
-  push:
-    branches: [claude/eager-pasteur-azd1hq]
-    paths: ['.github/workflows/actualizar_bcv.yml', 'R/bcv_*.R', 'actualizar_bcv.R']
 
 concurrency:
   group: actualizar-bcv
