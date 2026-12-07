@@ -1,114 +1,225 @@
-# 📈 Datos Históricos — Bolsa de Valores de Caracas (BVC)
+# Caracas Stock Exchange and Central Bank of Venezuela data
 
-Base de datos pública y de actualización diaria automática del mercado de valores venezolano.  
-Construida porque la BVC no ofrece un histórico consolidado accesible al público.
+[Versión en español](LEEME.md)
 
-**Actualización:** Lunes a viernes, 6:00 AM (hora Venezuela)  
-**Cobertura:** Desde el 1 de enero de 2024 en adelante
-**Dashboard:** (https://carlosgleons.github.io/datos_bolsa_de_valores-_de-_caracas/)
+A public, free database, updated automatically every business day, covering the Venezuelan stock market and the main macroeconomic series of the Central Bank of Venezuela (BCV). Everything is produced by open-source R code, so anyone can reproduce it.
 
-**Fuente:** [bolsadecaracas.com](https://www.bolsadecaracas.com)
+- **Website:** https://carlosgleons.github.io/datos_bolsa_de_valores-_de-_caracas/
+- **Sources:** [Caracas Stock Exchange](https://www.bolsadecaracas.com) (BVC) and [Central Bank of Venezuela](https://www.bcv.org.ve) (BCV)
+- **Updates:** Monday to Friday. BVC at 6:00 a.m. and BCV at 6:37 p.m. (Caracas time)
+- **License:** MIT
 
 ---
 
-## 📂 Archivos disponibles
+## Contents
 
-Todos los archivos están en la carpeta `/data/`. Puedes descargarlos directamente o consumirlos con código.
+### Stock market (BVC), since January 2024
 
-| Archivo | Contenido |
+Folder `data/`. Wide format: one column per ticker, one row per day.
+
+| File | Contents |
 |---|---|
-| [`precios_bs.csv`](data/precios_bs.csv) | Precios de cierre en Bolívares + índices (IBC, TC) |
-| [`precios_usd.csv`](data/precios_usd.csv) | Precios de cierre convertidos a USD |
-| [`operaciones.csv`](data/operaciones.csv) | Número de operaciones por ticker por día |
-| [`cantidades.csv`](data/cantidades.csv) | Acciones negociadas por ticker por día |
-| [`volumen_bs.csv`](data/volumen_bs.csv) | Volumen en Bolívares por ticker por día |
-| [`volumen_usd.csv`](data/volumen_usd.csv) | Volumen en USD por ticker por día |
+| [`precios_bs.csv`](data/precios_bs.csv) | Closing prices in bolívars, plus indices (IBC, IF, II) and the exchange rate (TC) |
+| [`precios_usd.csv`](data/precios_usd.csv) | Closing prices in USD |
+| [`operaciones.csv`](data/operaciones.csv) | Number of trades per ticker and day |
+| [`cantidades.csv`](data/cantidades.csv) | Shares traded per ticker and day |
+| [`volumen_bs.csv`](data/volumen_bs.csv) | Amount traded in bolívars |
+| [`volumen_usd.csv`](data/volumen_usd.csv) | Amount traded in USD |
+| [`eventos_corporativos.csv`](eventos_corporativos.csv) | Splits, stock dividends and rights issues applied |
+
+### Macroeconomy (BCV)
+
+Folder `data/bcv/`. Long format: `fecha, serie, valor, unidad, provisional, archivo` (date, series, value, unit, provisional, source file).
+
+| File | Contents | Frequency | Since |
+|---|---|---|---|
+| `tc_historico.csv` | Official exchange rate Bs/US$, bid and ask | daily | 1997 |
+| `tc_smc.csv` | Reference exchange rate for 15 currencies (euro included) | daily | 2020 |
+| `tasas_informativas.csv` | Bank-reported Bs/US$ rates, by bank | daily | 2019 |
+| `inpc.csv` | National CPI, headline and by group | monthly | 2007 (Caracas: 1950) |
+| `liquidez.csv` | Money supply: M1, M2 and components | weekly | 1997 |
+| `base_monetaria.csv` | Monetary base, sources and uses | weekly | 1997 |
+| `reservas_internacionales.csv` | International reserves: BCV, FIEM/FEM and total | daily | 1997 |
+| `reservas_excedentes.csv` | Excess bank reserves | daily | 2002 |
+| `interbancario.csv` | Overnight interbank market: amount and rates | daily | 1998 |
+| `tasas_interes.csv` | Lending and deposit rates of universal banks | monthly | 2004 |
+| `diccionario_datos.csv` | Description (Spanish and English), unit, coverage and BCV page for every series | | |
 
 ---
 
-## 🔗 Acceso directo (URLs para scripts)
+## Data principles
+
+1. **Official data only**, stored exactly as the source publishes it: no deflating, interpolation or edits.
+2. **Every value keeps its original unit.** An amount from 2007 stays in 2007 bolívars, and the `unidad` column says so (for example `Bs (hasta 2007)`, `Bs.F (2008)`, `Bs.S (2018)`, `Bs (2021)`).
+3. **A separate continuous version.** Each BCV file has a `*_continua.csv` with amounts expressed in 2021 bolívars, using only the legal redenomination factors (1e-14, 1e-11, 1e-6). That is the only change made.
+4. **Exchange rates by value date**, the date the BCV says the rate applies. The publication date is kept in `fecha_operacion`.
+5. **Provisional figures are flagged.** Figures the BCV marks with an asterisk have `provisional = TRUE`.
+6. **When in doubt, consistency with the most recent data.** For example, under the 2010 dual regime the main series uses 4.30 Bs/US$, the rate that continued in 2011. The 2.60 rate is kept as a separate series.
+7. **Source errors are dropped, not fixed.** When a BCV file has a mistyped date (out of order, from another year, or repeated with different values), that row is dropped and recorded in the run log.
+8. **Dated copies of every downloaded file** in `raw/bcv/`, with their hash in `raw/bcv/registro_descargas.csv`, so every figure can be audited.
+
+---
+
+## Using the data
+
+### From any program
+
+Every file has a direct address:
 
 ```
 https://raw.githubusercontent.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/main/data/precios_bs.csv
-https://raw.githubusercontent.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/main/data/precios_usd.csv
-https://raw.githubusercontent.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/main/data/operaciones.csv
-https://raw.githubusercontent.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/main/data/cantidades.csv
-https://raw.githubusercontent.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/main/data/volumen_bs.csv
-https://raw.githubusercontent.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/main/data/volumen_usd.csv
+https://raw.githubusercontent.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/main/data/bcv/tc_historico.csv
 ```
+
+### R
+
+```r
+library(readr)
+base <- "https://raw.githubusercontent.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/main/"
+prices <- read_csv(paste0(base, "data/precios_bs.csv"))
+fx     <- read_csv(paste0(base, "data/bcv/tc_historico.csv"))
+```
+
+### Python
+
+```python
+import pandas as pd
+base = "https://raw.githubusercontent.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/main/"
+prices = pd.read_csv(base + "data/precios_bs.csv")
+fx = pd.read_csv(base + "data/bcv/tc_historico.csv")
+```
+
+### Excel or Google Sheets
+
+Excel: `Data → Get Data → From Web`, then paste the file address. Google Sheets: `=IMPORTDATA("address")`.
 
 ---
 
-## 💻 Cómo usar los datos
+## Reproducing it
 
-### Excel / Google Sheets
-Descarga el CSV directamente desde los links de arriba, o en Excel usa:  
-`Datos → Obtener datos externos → Desde web` y pega la URL.
+Requirements: R 4.3 or later and, for a few old BCV files, LibreOffice.
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas.git
+   ```
+
+2. Install the R packages:
+
+   ```r
+   install.packages(c("readr", "dplyr", "stringr", "tidyr", "purrr", "lubridate",
+                      "httr", "xml2", "readxl", "digest", "writexl", "testthat"))
+   ```
+
+3. Optional: install LibreOffice, needed to read some old BCV `.xls` files. On Debian or Ubuntu:
+
+   ```bash
+   sudo apt-get install libreoffice-calc-nogui
+   ```
+
+4. Update the stock market data:
+
+   ```bash
+   Rscript actualizar_bolsa.R
+   ```
+
+5. Update the BCV data:
+
+   ```bash
+   Rscript actualizar_bcv.R
+   ```
+
+   To reprocess the copies in `raw/bcv/` without downloading:
+
+   ```bash
+   Rscript actualizar_bcv.R --sin-descarga
+   ```
+
+6. Run the tests:
+
+   ```bash
+   Rscript -e 'testthat::test_dir("tests/testthat")'
+   ```
+
+SSL verification is never turned off. The intermediate certificate that the BCV server does not send is in `certs/`.
+
+### Automation
+
+Two GitHub Actions workflows do everything on their own:
+
+- `.github/workflows/actualizar_bolsa.yml`: BVC data.
+- `.github/workflows/actualizar_bcv.yml`: BCV data. It runs the tests before updating.
+
+If a source fails, the previous data is kept and the error is recorded in the run log.
+
+### Code layout
+
+| Path | What it does |
+|---|---|
+| `actualizar_bolsa.R` | Downloads and processes the BVC bulletins |
+| `actualizar_bcv.R` | Goes through the BCV sources and writes `data/bcv/` |
+| `R/bcv_catalogo.R` | Which BCV page is read for each source, and with which reader |
+| `R/bcv_descarga.R` | Downloads, dated copies and hash registry |
+| `R/bcv_parsers.R` | One reader per BCV file format |
+| `R/bcv_continuas.R` | Continuous version and suspicious-jump check |
+| `R/bcv_diccionario.R` | Data dictionary in Spanish and English |
+| `tests/testthat/` | Tests with synthetic files and with real values checked by hand |
+| `index.html` | The website: it only reads the CSV files and presents them |
+| `diseno/` | Website design (mockups) |
+
+To add a BCV source, add an entry to `R/bcv_catalogo.R` and its reader to `R/bcv_parsers.R`.
 
 ---
 
-## 📊 Estructura de los datos
+## Stock market details
 
-### Precios (precios_bs.csv y precios_usd.csv)
+### Prices
 
-Formato **wide**: cada columna es un ticker, cada fila es un día.
+- `TC`: BCV exchange rate (Bs/USD) from the BVC bulletin. `IBC`: Caracas Stock Exchange capitalization index. `IF`: financial index. `II`: industrial index.
+- The IBC before 2025-07-28 is divided by 1,000, because the BVC rescaled the index that day.
+- Prices are carried forward on days without trading. A day only counts as a price observation if there were trades.
+- Prices in Bs have 4 decimals and prices in USD have 6, because back-adjusted prices can be fractions of a bolívar.
 
-```
-Fecha       TC     IBC      ABC.A   BNC    BPV   ...
-2024-01-02  36.5   1234.5   3.20    18.50  0.31  ...
-2024-01-03  36.6   1238.1   3.20    18.50  0.31  ...
-```
+### Tickers
 
-- `TC`: Tasa de cambio BCV (Bs/USD)
-- `IBC`: Índice Bursátil de Capitalización
-- `IF`: Índice Financiero
-- `II`: Índice Industrial
-- Los precios se llevan hacia adelante (**forward fill**) los días sin negociación. Un día solo cuenta como observación de precio si hubo operaciones.
-- Precios en Bs con 4 decimales y en USD con 6 decimales, porque los precios ajustados hacia atrás pueden ser fracciones de bolívar.
-- Precios ajustados por eventos corporativos (ver más abajo)
-
-### Tickers incluidos
-
-`ABC.A` `ALZ.B` `ARC.A` `ARC.B` `BNC` `BPV` `BVCC` `BVL` `CCR` `CGQ` `CIE` `CRM.A`  
-`DOM` `EFE` `ENV` `FVI.A` `FVI.B` `FFV.B` `FNC` `GMC.B` `GZL` `GZL.A` `GZL.B`  
-`ICP.B` `IMP.A` `IMP.B` `IVC.A` `IVC.B` `MPA` `MTC.B` `MVZ.A` `MVZ.B`  
+`ABC.A` `ALZ.B` `ARC.A` `ARC.B` `BNC` `BPV` `BVCC` `BVL` `CCR` `CGQ` `CIE` `CRM.A`
+`DOM` `EFE` `ENV` `FVI.A` `FVI.B` `FFV.B` `FNC` `GMC.B` `GZL` `GZL.A` `GZL.B`
+`ICP.B` `IMP.A` `IMP.B` `IVC.A` `IVC.B` `MPA` `MTC.B` `MVZ.A` `MVZ.B`
 `PER` `PGR` `PIV.A` `PIV.B` `PTN` `RFM` `RST` `RST.B` `SVS` `TDV.D` `TPG` `VNA.B` `BOU`
 
----
+### Corporate action adjustments
 
-## ⚙️ Ajustes corporativos aplicados
+Prices and quantities are adjusted for splits, reverse splits, stock dividends and rights issues. The whole series is expressed in the current share base, so a 2024 price is directly comparable with today's.
 
-Los precios y cantidades están **ajustados por eventos corporativos**: splits, contrasplits, dividendos en acciones y suscripciones de acciones (emisiones a precio menor al de mercado). Toda la serie queda expresada en la **base accionaria vigente hoy**, así que un precio de 2024 se puede comparar directamente con uno actual.
+- **Single source:** [`eventos_corporativos.csv`](eventos_corporativos.csv). Each row has dates, shares before and after, the closing price and the theoretical price published by the BVC, the factor, a confidence level and a link to the regulatory filing.
+- **Appendix:** [`data/APENDICE_EVENTOS_CORPORATIVOS.md`](data/APENDICE_EVENTOS_CORPORATIVOS.md), regenerated on every run.
+- **Method:** `factor = cum-rights closing price ÷ theoretical ex-rights price`. Prices before the ex-date are divided by the factor and quantities are multiplied by it; the amount in Bs does not change. Several events multiply their factors.
+- **Order:** each traded price is adjusted first, then days without trading are filled.
+- **Cash dividends** are not adjusted: the series is a price series, not total return.
+- **Alerts:** [`data/alertas_saltos.csv`](data/alertas_saltos.csv) lists daily jumps above ×2.5 that no recorded event explains.
 
-- **Fuente única:** [`eventos_corporativos.csv`](eventos_corporativos.csv). Cada fila trae fechas, acciones antes y después, precio de cierre y precio teórico publicado por la BVC, factor, nivel de confianza y enlace al hecho de importancia.
-- **Apéndice legible:** [`data/APENDICE_EVENTOS_CORPORATIVOS.md`](data/APENDICE_EVENTOS_CORPORATIVOS.md), que se regenera en cada corrida.
-- **Método:** `Factor = precio de cierre con derecho ÷ precio teórico ex-derecho`. Los precios anteriores a la *Fecha ex* (primera sesión después de la Fecha Límite de Transacción con Beneficio) se dividen por el factor. Las cantidades se multiplican por el mismo factor y el volumen en Bs no cambia. Si hay varios eventos, sus factores se acumulan.
-- **Orden del ajuste:** primero se ajusta cada precio negociado y después se rellenan los días sin negociación. Así ningún precio viejo arrastrado cruza la fecha del evento sin ajustar.
-- **No se ajustan los dividendos en efectivo**, porque la serie es de precio y no de retorno total.
-- **Alertas:** [`data/alertas_saltos.csv`](data/alertas_saltos.csv) lista los saltos diarios mayores a ×2,5 que ningún evento registrado explica. Sirve para detectar eventos nuevos.
-
-| Acción | Eventos aplicados (fecha ex) | Factor acumulado |
+| Stock | Events applied (ex-date) | Cumulative factor |
 |---|---|---|
-| BPV | Dividendos en acciones (11/04/2024, 26/04/2024, 20/01/2025, 23/07/2026, 20/11/2026), suscripciones (07/05/2024, 03/02/2025, 07/08/2026) y contrasplit 100:1 (19/10/2026) | 1,0805 |
-| BNC | Dividendo 1×1 + canje 1.000:1 (13/01/2025), dividendos en acciones (02/07/2026, 20/08/2026) | 0,02 |
-| ICP.B | Dividendo en acciones 3,3602×1 (14/02/2025) | 4,3602 |
-| MTC.B | Suscripciones (07/04/2025, 11/11/2026) | 40,80 |
-| FFV.B | Aumento de capital (26/01/2024) | 9,09 |
-| BVCC | Suscripción (18/05/2026) | 1,0341 |
-| VNA.B | Suscripción (02/07/2026) | 6,0453 |
-| IVC.A / IVC.B | Suscripción (17/07/2026) | 1,0927 |
-| ALZ.B | Suscripción (20/10/2026) | 127,21 |
-| IMP.A / IMP.B | Suscripción (21/10/2026) | 18,26 / 212,31 |
-| PTN | Dividendo en acciones 1×1 (26/10/2026) | 2 |
+| BPV | Stock dividends (2024-04-11, 2024-04-26, 2025-01-20, 2026-07-23, 2026-11-20), rights issues (2024-05-07, 2025-02-03, 2026-08-07) and 100:1 reverse split (2026-10-19) | 1.0805 |
+| BNC | 1×1 dividend + 1,000:1 exchange (2025-01-13), stock dividends (2026-07-02, 2026-08-20) | 0.02 |
+| ICP.B | Stock dividend 3.3602×1 (2025-02-14) | 4.3602 |
+| MTC.B | Rights issues (2025-04-07, 2026-11-11) | 40.80 |
+| FFV.B | Capital increase (2024-01-26) | 9.09 |
+| BVCC | Rights issue (2026-05-18) | 1.0341 |
+| VNA.B | Rights issue (2026-07-02) | 6.0453 |
+| IVC.A / IVC.B | Rights issue (2026-07-17) | 1.0927 |
+| ALZ.B | Rights issue (2026-10-20) | 127.21 |
+| IMP.A / IMP.B | Rights issue (2026-10-21) | 18.26 / 212.31 |
+| PTN | Stock dividend 1×1 (2026-10-26) | 2 |
 
-Para agregar un evento nuevo, se añade una fila a `eventos_corporativos.csv` con `Aplica_ajuste = SI` y en la próxima corrida se recalcula todo el histórico.
+To add an event, add a row to `eventos_corporativos.csv` with `Aplica_ajuste = SI`. The next run recalculates the whole history.
+
+### Notes
+
+- Holidays are not filtered: days without a BVC bulletin produce no data, and the previous price is kept.
+- Raw BVC `.dat` files are not uploaded to the repository (they are in `.gitignore`).
 
 ---
 
-## 📝 Notas
-
-- Los feriados venezolanos no se filtran explícitamente; los días sin datos de la BVC simplemente no generan archivo, y el precio del día anterior se mantiene (forward fill)
-- El histórico de archivos `.dat` crudos **no** se sube al repositorio (están en `.gitignore`) para mantener el repo liviano
-- Proyecto open source bajo licencia MIT
-
-**Autor:** Carlos G. León | [LinkedIn](https://linkedin.com/in/carlosgleons)
+**Author:** Carlos León Sevilla · [LinkedIn](https://linkedin.com/in/carlosgleons)
