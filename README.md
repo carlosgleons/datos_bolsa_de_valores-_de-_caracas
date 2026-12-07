@@ -172,6 +172,28 @@ To add a BCV source, add an entry to `R/bcv_catalogo.R` and its reader to `R/bcv
 
 ---
 
+## Reading the website
+
+**Stock market**
+- The IBC before 2025-07-28 is divided by 1,000, because the BVC rescaled the index that day.
+- In each stock's chart, prices are adjusted for corporate actions and the dotted line marks the event's ex-date.
+- The amount traded per session is the sum over all stocks.
+- In corporate actions, `factor = price before ÷ theoretical price after`.
+- In prices and volume, YTD is the value at the close of the previous year and "1 year ago" the value on the same date a year earlier.
+
+**Macroeconomy**
+- Exchange-rate charts start in 2023, after the last redenomination. The full series, since 1997, is in the data.
+- Exchange rates are by value date.
+- The CPI is the national index. Year-to-date and year-on-year changes are calculated from the official index; the data keeps the index exactly as the BCV publishes it.
+- Money supply (M2) and the monetary base are in trillions of bolívars at each week's close. In USD, each week is converted at that date's official exchange rate.
+
+**Exporting data**
+- A series is never taken to a higher frequency than its original one: there is no interpolation.
+- When lowering the frequency, amounts and quantities are summed; for everything else you choose the last value or the average.
+- The last period may be incomplete: its value is the latest one published.
+
+---
+
 ## Stock market details
 
 ### Prices

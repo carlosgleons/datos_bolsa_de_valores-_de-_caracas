@@ -172,6 +172,28 @@ Para agregar una fuente del BCV, se añade una entrada en `R/bcv_catalogo.R` y s
 
 ---
 
+## Cómo leer la página
+
+**Mercado bursátil**
+- El IBC anterior al 28-07-2025 está dividido entre 1.000, porque ese día la BVC cambió la escala del índice.
+- En el gráfico de cada acción, los precios están ajustados por eventos corporativos y la línea punteada marca la fecha ex del evento.
+- El monto negociado por sesión es la suma de todas las acciones.
+- En eventos corporativos, `factor = precio antes ÷ precio teórico después`.
+- En precios y volumen, YTD es el valor al cierre del año anterior y "hace 1 año" el de la misma fecha del año anterior.
+
+**Macroeconomía**
+- Los gráficos de tipo de cambio muestran desde 2023, después de la última reconversión. La serie completa, desde 1997, está en los datos.
+- El tipo de cambio está en fecha valor.
+- El INPC es el nacional. La variación acumulada y la interanual se calculan a partir del índice oficial; en los datos se guarda el índice tal como lo publica el BCV.
+- La liquidez (M2) y la base monetaria están en billones de bolívares al cierre de cada semana. En USD, cada semana se convierte con el tipo de cambio oficial de esa fecha.
+
+**Exportar datos**
+- Una serie nunca se lleva a una frecuencia mayor que la original: no se interpola.
+- Al bajar la frecuencia, los montos y cantidades se suman; para el resto se elige el último valor o el promedio.
+- El último período puede estar incompleto: su valor corresponde al último dato publicado.
+
+---
+
 ## Mercado bursátil: detalles
 
 ### Precios
