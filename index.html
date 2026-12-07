@@ -1,1419 +1,1091 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bolsa de Valores de Caracas — Mercado de Capitales</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolsa de Valores de Caracas y BCV · Datos</title>
+<meta name="description" content="Datos oficiales de la Bolsa de Valores de Caracas y del Banco Central de Venezuela.">
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@300;400;500;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg:        #f0f2f5;
-    --bg-card:   #ffffff;
-    --bg-head:   #0d1e35;
-    --bg-tape:   #0f2540;
-    --navy:      #0d1e35;
-    --navy-mid:  #1a3a5c;
-    --navy-lt:   #2c5282;
-    --steel:     #3a6ea8;
-    --border:    #d0d8e4;
-    --border-dk: #b0bccc;
-    --text:      #0d1e35;
-    --text-mid:  #3a5070;
-    --text-dim:  #7a90a8;
-    --white:     #ffffff;
-    --gold:      #c8973a;
-    --gold-dk:   #a67820;
-    --blue-1:    #1a3a5c;
-    --blue-2:    #2c5282;
-    --blue-3:    #3a6ea8;
-    --blue-4:    #5a9fd4;
-    --blue-5:    #8ec5e8;
-    --green:     #1d7a4f;
-    --green-bg:  #e8f5ee;
-    --red:       #a83232;
-    --red-bg:    #faeaea;
-    --head-font: 'Barlow Condensed', sans-serif;
-    --body-font: 'Barlow', sans-serif;
-    --mono-font: 'DM Mono', monospace;
-  }
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--body-font);
-    font-size: 13px;
-    font-weight: 400;
-    line-height: 1.5;
-    min-height: 100vh;
-  }
-
-  /* ── SIDE NAV ── */
-  .side-nav {
-    position: fixed;
-    right: 1.25rem;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 90;
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    align-items: flex-end;
-  }
-
-  .snav-link {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    text-decoration: none;
-    color: var(--text-dim);
-    transition: color 0.2s;
-  }
-
-  .snav-label {
-    font-family: var(--head-font);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    opacity: 0;
-    transition: opacity 0.2s, color 0.2s;
-    white-space: nowrap;
-    color: var(--text-dim);
-  }
-
-  .snav-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--border-dk);
-    transition: all 0.2s;
-    flex-shrink: 0;
-  }
-
-  .snav-link:hover .snav-label  { opacity: 1; }
-  .snav-link:hover .snav-dot    { background: var(--navy-mid); }
-  .snav-link.active .snav-label { opacity: 1; color: var(--navy); }
-  .snav-link.active .snav-dot   { background: var(--gold); width: 9px; height: 9px; }
-
-  /* ── MASTHEAD ── */
-  .masthead {
-    background: var(--bg-head);
-    border-bottom: 3px solid var(--gold);
-    padding: 0 2.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 58px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-
-  .wordmark {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-shrink: 0;
-  }
-
-  .wordmark-main {
-    font-family: var(--head-font);
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--white);
-  }
-
-  .wordmark-pipe { width: 1px; height: 18px; background: rgba(255,255,255,0.2); }
-
-  .wordmark-sub {
-    font-family: var(--body-font);
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.85);
-  }
-
-  .masthead-right {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
-
-  .live-pill {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.12);
-    padding: 4px 12px;
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.6);
-    white-space: nowrap;
-  }
-
-  .live-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: #4caf82;
-    flex-shrink: 0;
-  }
-
-  .masthead-author {
-    font-size: 10px;
-    font-weight: 400;
-    letter-spacing: 0.1em;
-    color: rgba(255,255,255,0.72);
-    white-space: nowrap;
-  }
-
-  /* ── PRICE LOOKUP PANEL ── */
-  .px-lookup { position: relative; }
-
-  .px-btn {
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.14);
-    color: rgba(255,255,255,0.55);
-    font-family: var(--body-font);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 5px 13px;
-    cursor: pointer;
-    transition: all 0.15s;
-    white-space: nowrap;
-  }
-  .px-btn:hover, .px-btn.open {
-    background: rgba(255,255,255,0.12);
-    color: var(--gold);
-    border-color: rgba(200,151,58,0.4);
-  }
-
-  .px-panel {
-    display: none;
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    background: var(--navy);
-    border: 1px solid rgba(255,255,255,0.14);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
-    width: 420px;
-    z-index: 300;
-    padding: 14px 16px 16px;
-  }
-  .px-panel.open { display: block; }
-
-  .px-panel-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    margin-bottom: 12px;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .px-panel-title {
-    font-family: var(--head-font);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.45);
-  }
-
-  .px-selects { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-
-  .px-selects select {
-    font-size: 10px;
-    padding: 4px 22px 4px 8px;
-    background-color: var(--navy-mid);
-    border-color: rgba(255,255,255,0.14);
-  }
-  .px-selects select:last-child { max-width: 210px; }
-
-  .px-table { width: 100%; border-collapse: collapse; }
-
-  .px-table th {
-    font-family: var(--body-font);
-    font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.35);
-    padding: 0 0 7px;
-    text-align: right;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-  }
-  .px-table th:first-child { text-align: left; }
-
-  .px-table td {
-    font-family: var(--mono-font);
-    font-size: 12px;
-    padding: 8px 0;
-    text-align: right;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
-    color: rgba(255,255,255,0.85);
-    vertical-align: middle;
-  }
-  .px-table tr:last-child td { border-bottom: none; }
-  .px-table td:first-child {
-    text-align: left;
-    max-width: 160px;
-    padding-right: 8px;
-  }
-
-  .px-chg-pos { color: #4caf82; }
-  .px-chg-neg { color: #e05a5a; }
-  .px-na      { color: rgba(255,255,255,0.25); font-size: 10px; }
-
-  .px-close {
-    background: none;
-    border: none;
-    color: rgba(255,255,255,0.3);
-    font-size: 16px;
-    cursor: pointer;
-    line-height: 1;
-    padding: 0 0 0 8px;
-    flex-shrink: 0;
-  }
-  .px-close:hover { color: rgba(255,255,255,0.7); }
-
-  /* ── DOWNLOAD DROPDOWN ── */
-  .dl-dropdown { position: relative; }
-
-  .dl-btn {
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.14);
-    color: rgba(255,255,255,0.55);
-    font-family: var(--body-font);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 5px 13px;
-    cursor: pointer;
-    transition: all 0.15s;
-    white-space: nowrap;
-  }
-  .dl-btn:hover { background: rgba(255,255,255,0.12); color: var(--gold); border-color: rgba(200,151,58,0.4); }
-
-  .dl-menu {
-    display: none;
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    background: var(--navy-mid);
-    border: 1px solid rgba(255,255,255,0.12);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-    min-width: 160px;
-    z-index: 200;
-  }
-  .dl-dropdown:hover .dl-menu,
-  .dl-dropdown:focus-within .dl-menu { display: block; }
-
-  .dl-menu a {
-    display: block;
-    padding: 9px 16px;
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    color: rgba(255,255,255,0.65);
-    text-decoration: none;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
-    transition: all 0.12s;
-  }
-  .dl-menu a:last-child { border-bottom: none; }
-  .dl-menu a:hover { background: rgba(255,255,255,0.07); color: var(--gold); }
-
-  /* ── TICKER TAPE ── */
-  .ticker-tape {
-    background: var(--bg-tape);
-    border-bottom: 1px solid rgba(255,255,255,0.06);
-    padding: 0 2.5rem;
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .ticker-tape::-webkit-scrollbar { display: none; }
-
-  .tape-cell {
-    padding: 14px 32px 14px 0;
-    margin-right: 32px;
-    border-right: 1px solid rgba(255,255,255,0.08);
-    flex-shrink: 0;
-    min-width: 138px;
-  }
-  .tape-cell:last-child { border-right: none; margin-right: 0; }
-
-  .tape-label {
-    font-family: var(--body-font);
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.58);
-    margin-bottom: 4px;
-  }
-
-  .tape-value {
-    font-family: var(--head-font);
-    font-size: 26px;
-    font-weight: 600;
-    color: var(--white);
-    line-height: 1;
-    letter-spacing: 0.02em;
-  }
-
-  .tape-change {
-    font-family: var(--mono-font);
-    font-size: 10px;
-    font-weight: 400;
-    margin-top: 4px;
-  }
-
-  .pos { color: #4caf82; }
-  .neg { color: #e05a5a; }
-  .neu { color: rgba(255,255,255,0.35); }
-
-  /* ── MAIN ── */
-  main {
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 2rem 2.5rem;
-    display: grid;
-    gap: 1.75rem;
-  }
-
-  /* ── SECTION LABEL ── */
-  .section-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 1rem;
-  }
-
-  .section-tag {
-    font-family: var(--head-font);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--white);
-    background: var(--navy);
-    padding: 3px 10px;
-    white-space: nowrap;
-  }
-
-  .section-rule { flex: 1; height: 1px; background: var(--border); }
-
-  /* ── CARD ── */
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    box-shadow: 0 1px 4px rgba(13,30,53,0.06);
-  }
-
-  .card-head {
-    background: var(--navy);
-    padding: 13px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .card-title {
-    font-family: var(--head-font);
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--white);
-  }
-
-  .card-body { padding: 20px; }
-
-  /* ── CONTROLS ── */
-  .controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  select {
-    background: var(--navy);
-    border: 1px solid rgba(255,255,255,0.18);
-    color: var(--white);
-    font-family: var(--body-font);
-    font-size: 11px;
-    font-weight: 400;
-    padding: 5px 26px 5px 10px;
-    cursor: pointer;
-    outline: none;
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='rgba(255,255,255,0.4)'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 8px center;
-    letter-spacing: 0.04em;
-  }
-  select:focus { border-color: var(--gold); }
-  select option { background: var(--navy); color: var(--white); }
-
-  #sel-ticker { max-width: 280px; }
-
-  .seg {
-    display: flex;
-    border: 1px solid rgba(255,255,255,0.18);
-  }
-
-  .seg-btn {
-    background: transparent;
-    border: none;
-    border-right: 1px solid rgba(255,255,255,0.14);
-    color: rgba(255,255,255,0.45);
-    font-family: var(--body-font);
-    font-size: 10px;
-    font-weight: 500;
-    padding: 5px 12px;
-    cursor: pointer;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    transition: all 0.12s;
-    white-space: nowrap;
-  }
-  .seg-btn:last-child { border-right: none; }
-  .seg-btn:hover { background: rgba(255,255,255,0.08); color: var(--white); }
-  .seg-btn.active { background: var(--gold); color: var(--navy); font-weight: 600; }
-
-  /* ── GRID ── */
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2rem;
-  }
-  @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
-
-  /* ── PERFORMANCE TABLE ── */
-  .perf-head {
-    font-family: var(--head-font);
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    padding: 6px 0 10px;
-    border-bottom: 2px solid var(--navy);
-    margin-bottom: 4px;
-  }
-  .perf-head.win  { color: var(--green); border-color: var(--green); }
-  .perf-head.lose { color: var(--red);   border-color: var(--red); }
-
-  .perf-table { width: 100%; border-collapse: collapse; }
-
-  .perf-table th {
-    font-family: var(--body-font);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    padding: 0 0 8px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .perf-table td {
-    padding: 9px 0;
-    border-bottom: 1px solid var(--border);
-    font-variant-numeric: tabular-nums;
-    vertical-align: middle;
-  }
-  .perf-table tr:last-child td { border-bottom: none; }
-  .perf-table tr:hover td { background: rgba(13,30,53,0.03); }
-
-  .rank-n {
-    font-family: var(--mono-font);
-    font-size: 13px;
-    color: var(--text-dim);
-    width: 18px;
-    padding-right: 8px;
-  }
-
-  .tkr-name {
-    font-family: var(--head-font);
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--navy);
-    padding-right: 14px;
-    min-width: 70px;
-  }
-
-  .bar-wrap { display: flex; align-items: center; gap: 9px; }
-  .ret-bar  { height: 3px; min-width: 2px; max-width: 80px; }
-
-  .ret-val {
-    font-family: var(--mono-font);
-    font-size: 14px;
-    font-weight: 400;
-  }
-
-  .days-val {
-    font-family: var(--mono-font);
-    font-size: 13px;
-    color: var(--text-dim);
-  }
-
-  .win-val  { color: var(--green); }
-  .lose-val { color: var(--red); }
-
-  /* ── FOOTER ── */
-  footer {
-    background: var(--navy);
-    border-top: 3px solid var(--gold);
-    padding: 16px 2.5rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 10px;
-    color: rgba(255,255,255,0.5);
-    letter-spacing: 0.08em;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  footer a { color: rgba(255,255,255,0.6); text-decoration: none; }
-  footer a:hover { color: var(--gold); }
-
-  .footer-brand {
-    font-family: var(--head-font);
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.6);
-  }
-
-  /* ── RESPONSIVE ── */
-  @media (max-width: 960px) {
-    .side-nav    { display: none; }
-    .masthead    { padding: 0 1.25rem; }
-    .wordmark-pipe, .wordmark-sub { display: none; }
-    .masthead-author { display: none; }
-    .dl-dropdown { display: none; }
-    .masthead-right { gap: 10px; }
-    .ticker-tape { padding: 0 1.25rem; }
-    main         { padding: 1.25rem; gap: 1.25rem; }
-    .card-body   { padding: 12px; }
-    .card-head   { padding: 10px 14px; gap: 8px; }
-    #sel-ticker  { max-width: 220px; }
-    .px-panel    { width: min(420px, calc(100vw - 1.5rem)); right: -1rem; }
-  }
-
-  @media (max-width: 600px) {
-    .wordmark-main { font-size: 18px; }
-    .live-pill     { font-size: 9px; padding: 3px 9px; }
-    .masthead      { padding: 0 1rem; }
-    main           { padding: 1rem; gap: 1rem; }
-    .card-body     { padding: 10px; }
-    .seg-btn       { padding: 5px 8px; font-size: 9px; }
-    .tape-cell     { min-width: 110px; padding-right: 20px; margin-right: 20px; }
-    .tape-value    { font-size: 20px; }
-    .px-panel      { width: calc(100vw - 1rem); right: -0.75rem; }
-    #sel-ticker    { max-width: 100%; width: 100%; }
-    .controls      { width: 100%; }
-  }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef1f5;color:#0d1e35;font:14px/1.5 'Noto Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#app{min-height:100vh;display:flex;flex-direction:column}
+a{color:#2c5282}a:hover{color:#0d1e35}
+button{font:inherit;color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding:0 40px}
+.top{background:#0d1e35;color:#fff}
+header.wrap{height:64px;display:flex;align-items:stretch;justify-content:space-between;gap:24px}
+nav{display:flex;gap:4px;font-size:16px;letter-spacing:.06em}
+nav a{color:#9fb0c6;text-decoration:none;padding:0 20px;display:flex;align-items:center;border-bottom:3px solid transparent}
+nav a:first-child{padding-left:0}
+nav a.on{color:#fff;border-bottom-color:#c8973a;font-weight:600}
+nav a:hover{color:#fff}
+.hr{display:flex;align-items:center;gap:20px}
+.lang{display:flex}
+.lang button{background:transparent;border:0;color:#7f93ad;font-size:12px;font-weight:500;padding:8px 6px;cursor:pointer;border-bottom:2px solid transparent}
+.lang button.on{color:#fff;border-bottom-color:#c8973a}
+.btn-exp{background:#c8973a;color:#0d1e35;text-decoration:none;font-weight:700;letter-spacing:.08em;padding:11px 18px;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.btn-exp:hover{color:#0d1e35;background:#d4a64c}
+.kpis{border-top:1px solid rgba(255,255,255,.1);background:#0f2540}
+.kpis .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpi{padding:16px;border-left:1px solid rgba(255,255,255,.08);min-width:0}
+.kpi .n{font-size:12px;letter-spacing:.08em;color:#9fb0c6;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-size:22px;margin-top:2px;white-space:nowrap}
+.kpi .c{font-size:12px;color:#9fb0c6;white-space:nowrap}
+main.wrap{width:100%;flex:1;padding-top:32px;padding-bottom:48px;display:flex;flex-direction:column;gap:24px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.g2b{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+.card{background:#fff;border:1px solid #d0d8e4;display:flex;flex-direction:column;min-width:0}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;padding:14px 20px;border-bottom:1px solid #d0d8e4;flex-wrap:wrap}
+.ch h2{margin:0;font-size:18px;font-weight:600;letter-spacing:.04em}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
+.seg{display:flex;border:1px solid #b0bccc}
+.seg button{background:#fff;border:0;padding:5px 9px;font-size:12px;cursor:pointer;white-space:nowrap}
+.seg button:hover{background:#eef1f5}
+.seg button.on{background:#0d1e35;color:#fff}
+.seg.multi button+button{border-left:1px solid #b0bccc}
+.seg.multi button.on+button.on{border-left-color:#3a5070}
+.seg .sep{border-left:1px solid #b0bccc}
+.chk{display:flex;gap:6px;align-items:center;border:1px solid #b0bccc;padding:4px 9px;color:#3a5070;cursor:pointer;white-space:nowrap}
+.chk input{margin:0;accent-color:#0d1e35}
+.chk.fx{border-color:#c8973a;color:#6b4c0e}.chk.fx input{accent-color:#c8973a}
+.chk.ev{border-color:#b7aac6;color:#4a3d5c}.chk.ev input{accent-color:#6b5a7e}
+select{font:12px 'Noto Sans',sans-serif;border:1px solid #b0bccc;padding:5px 6px;background:#fff;color:#0d1e35;max-width:260px}
+.body{padding:16px 20px 12px;flex:1;display:flex;flex-direction:column;min-height:0}
+.plot{position:relative;height:300px;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.plot.fill{flex:1;height:auto;min-height:240px}
+.plot svg{position:absolute;inset:0;display:block;overflow:visible}
+.tag{position:absolute;font-size:11px;font-weight:500;color:#fff;background:#0d1e35;padding:1px 6px;white-space:nowrap;pointer-events:none;line-height:16px}
+.evl{position:absolute;background:#f3f0f6;border:1px solid #b7aac6;color:#4a3d5c;padding:1px 7px;white-space:nowrap;font-size:11px;font-weight:500;line-height:16px;transform:translateX(-50%)}
+.evl span{color:#7a6c8c}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#3a5070;margin:6px 0 0 56px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
+.legend i.d{border-top-style:dashed}
+.legend i.b{width:10px;height:10px;border:0;margin-right:4px}
+.legend i.e{width:0;height:12px;border:0;border-left:1px dashed #6b5a7e;margin:0 6px}
+.note{font-size:12px;color:#3a5070}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:#5b6b80;font-size:12px;letter-spacing:.04em;font-weight:600;padding:8px;text-align:right;white-space:nowrap}
+td{padding:7px 8px;text-align:right;border-top:1px solid #eef1f5}
+th:first-child,td:first-child{text-align:left;padding-left:20px}
+th:last-child,td:last-child{padding-right:20px}
+td.l,th.l{text-align:left}
+.dim{color:#5b6b80}
+.sm{font-size:12px}
+.tk{font-weight:500}
+.up{color:#1d7a4f}.dn{color:#a83232}
+.list{padding:12px 20px}
+.list h3{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.06em}
+.list h3+div{margin-top:0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid #eef1f5;font-size:13px}
+.pop{position:relative}
+.pop>button{display:flex;align-items:center;gap:8px;border:1px solid #0d1e35;background:#fff;padding:5px 10px;font-size:12px;cursor:pointer}
+.dlg{position:absolute;right:0;top:34px;z-index:10;width:300px;max-height:360px;overflow:auto;background:#fff;border:1px solid #b0bccc;box-shadow:0 6px 18px rgba(13,30,53,.12);padding:6px 0}
+.dlg label{display:flex;gap:10px;align-items:center;padding:5px 14px;font-size:13px;cursor:pointer}
+.dlg label:hover{background:#eef1f5}
+.dlg input{accent-color:#0d1e35;margin:0}
+.evsw{display:inline-block;width:8px;height:8px;background:#6b5a7e;margin-right:6px}
+.more{border:0;background:none;color:#2c5282;cursor:pointer;padding:10px 20px;font-size:12px;text-align:left;border-top:1px solid #eef1f5}
+.figs{display:flex;gap:32px;font-size:12px;color:#3a5070;flex-wrap:wrap}
+.figs b{display:block;font-size:20px;font-weight:400;color:#0d1e35}
+.bars{position:relative;flex:1;min-height:170px;margin-top:10px}
+.bars .in{position:absolute;left:0;right:0;top:0;bottom:24px;display:flex;align-items:flex-end;gap:5px;border-bottom:1px solid #b0bccc}
+.bars .in div{flex:1;background:#b7c3d3;min-height:1px;position:relative}
+.bars .in div.last{background:#0d1e35}
+.bars .in div:hover{background:#a67820}
+.bars .ax{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:11px;color:#5b6b80}
+.bars .zero{position:absolute;left:0;right:0;border-top:1px solid #b0bccc}
+.btag{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-4px);display:none}
+.bars .in div:hover .btag{display:block}
+footer{background:#0d1e35;color:#9fb0c6;font-size:12px}
+footer .wrap{padding:20px 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.msg{padding:80px 0;text-align:center;color:#5b6b80}
+/* exportar */
+.back{font-size:12px;text-decoration:none}
+h1{margin:8px 0 0;font-size:40px;font-weight:600;line-height:1.2}
+.lead{margin:4px 0 0;color:#3a5070}
+.xg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;margin-top:4px;align-items:start}
+.xcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.xh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #eef1f5;font-weight:600;letter-spacing:.06em}
+.xh .sm{font-weight:400;letter-spacing:0}
+.xs{padding:12px 16px 4px}
+.xs input{width:100%;border:1px solid #b0bccc;padding:10px 12px;font:14px 'Noto Sans',sans-serif;color:#0d1e35}
+.xl{max-height:520px;overflow:auto}
+.xgr{padding:8px 16px;border-top:1px solid #eef1f5}
+.xgr .gh{display:flex;justify-content:space-between;font-size:12px}
+.xgr .gh span:first-child{font-weight:600;letter-spacing:.06em;color:#3a5070}
+.xgr label{display:flex;gap:10px;align-items:center;padding:4px 0;font-size:13px;cursor:pointer}
+.xgr label input{width:16px;height:16px;accent-color:#0d1e35;margin:0}
+.xgr label span:nth-of-type(1){flex:1}
+.xp{padding:14px 16px}
+.xp .t{font-weight:600;letter-spacing:.06em}
+.dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.dates label{font-size:12px;color:#5b6b80}
+.dates input{display:block;width:100%;margin-top:4px;border:1px solid #b0bccc;padding:8px;font:13px 'Noto Sans',sans-serif;color:#0d1e35}
+.seg.full{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:10px}
+.seg.full button{padding:8px 0}
+.seg.full button+button{border-left:1px solid #b0bccc}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #eef1f5;font-size:13px}
+.opt:last-child{border-bottom:0}
+.prev{position:sticky;top:24px;display:flex;flex-direction:column;gap:12px}
+.prev .card{border-top:3px solid #c8973a}
+.sheet{border:1px solid #b0bccc}
+.fname{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f4f6f9;border-bottom:1px solid #b0bccc;font-size:12px;word-break:break-all}
+.sheet table{font-size:12px}
+.sheet td,.sheet th{padding:5px 10px;border-top:1px solid #eef1f5;border-right:1px solid #eef1f5;text-align:right;color:#0d1e35;font-weight:400;letter-spacing:0;white-space:nowrap}
+.sheet tr:first-child td,.sheet td.rn{background:#f4f6f9;color:#5b6b80;text-align:center}
+.sheet tr:nth-child(2) td{font-weight:500;text-align:left}
+.sheet td:first-child{padding-left:6px;width:28px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;border:1px solid #eef1f5;text-align:center}
+.stats div{padding:10px 0}.stats div+div{border-left:1px solid #eef1f5}
+.stats b{display:block;font-size:20px;font-weight:400}.stats span{font-size:11px;color:#5b6b80}
+.dl{margin-top:16px;width:100%;background:#c8973a;color:#0d1e35;border:0;height:52px;font-weight:700;font-size:16px;letter-spacing:.08em;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.dl:hover{background:#d4a64c}.dl:disabled{opacity:.5;cursor:default}
+@media (max-width:1000px){
+  .wrap,footer .wrap{padding-left:20px;padding-right:20px}
+  .kpis .wrap{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g2,.g2b,.xg{grid-template-columns:minmax(0,1fr)}
+  .prev{position:static}
+}
+@media (max-width:640px){
+  .wrap,footer .wrap{padding-left:16px;padding-right:16px}
+  header.wrap{height:auto;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;gap:8px}
+  nav{font-size:13px;width:100%}
+  nav a{padding:10px 12px 10px 0}
+  .hr{width:100%;justify-content:space-between}
+  .btn-exp{padding:8px 12px;font-size:12px}
+  .kpis .wrap{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+  .kpi{padding:12px 16px}.kpi .v{font-size:18px}
+  main.wrap{padding-top:16px;gap:16px}
+  .ch{padding:12px 16px}.body{padding:12px 12px 10px}
+  .plot{height:240px}
+  .legend{margin-left:0}
+  th:first-child,td:first-child{padding-left:12px}th:last-child,td:last-child{padding-right:12px}
+  .hm{display:none}
+  .seg{flex-wrap:wrap}
+  h1{font-size:30px}
+}
 </style>
 </head>
 <body>
-
-<!-- SIDE NAV (desktop only) -->
-<nav class="side-nav">
-  <a href="#sec-indices"     class="snav-link"><span class="snav-label">Índices</span><span class="snav-dot"></span></a>
-  <a href="#sec-accion"      class="snav-link"><span class="snav-label">Acción</span><span class="snav-dot"></span></a>
-  <a href="#sec-volumen"     class="snav-link"><span class="snav-label">Volumen</span><span class="snav-dot"></span></a>
-  <a href="#sec-rendimiento" class="snav-link"><span class="snav-label">Rendimiento</span><span class="snav-dot"></span></a>
-</nav>
-
-<!-- MASTHEAD -->
-<header class="masthead">
-  <div class="wordmark">
-    <div class="wordmark-main">BVC Data</div>
-    <div class="wordmark-pipe"></div>
-    <div class="wordmark-sub">Bolsa de Caracas</div>
-  </div>
-  <div class="masthead-right">
-    <div class="live-pill">
-      <div class="live-dot"></div>
-      <span id="last-update">Cargando</span>
-    </div>
-    <span class="masthead-author">Carlos León Sevilla</span>
-    <div class="px-lookup">
-      <button class="px-btn" id="px-btn">Consultar ▾</button>
-      <div class="px-panel" id="px-panel">
-        <div class="px-panel-head">
-          <span class="px-panel-title" id="px-panel-title">Precio por acción</span>
-          <div class="px-selects">
-            <select id="px-metric">
-              <option value="precio">Precio</option>
-              <option value="volumen">Volumen</option>
-            </select>
-            <select id="px-ccy">
-              <option value="usd">USD</option>
-              <option value="bs">Bs</option>
-            </select>
-            <select id="px-ticker"></select>
-          </div>
-          <button class="px-close" id="px-close">×</button>
-        </div>
-        <table class="px-table">
-          <thead><tr id="px-thead-row">
-            <th>Empresa</th>
-            <th>Último</th>
-            <th>Hace 1 sem.</th>
-            <th>Hace 1 mes</th>
-          </tr></thead>
-          <tbody id="px-tbody">
-            <tr><td colspan="4" style="text-align:center;color:rgba(255,255,255,0.25);font-size:11px;padding:12px 0">Cargando datos…</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <div class="dl-dropdown">
-      <button class="dl-btn">Descargar datos ↗</button>
-      <div class="dl-menu">
-        <a href="https://github.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/blob/main/data/precios_bs.csv"  target="_blank">Precios Bs</a>
-        <a href="https://github.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/blob/main/data/precios_usd.csv" target="_blank">Precios USD</a>
-        <a href="https://github.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/blob/main/data/operaciones.csv" target="_blank">Operaciones</a>
-        <a href="https://github.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/blob/main/data/cantidades.csv"  target="_blank">Cantidades</a>
-        <a href="https://github.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/blob/main/data/volumen_bs.csv"  target="_blank">Volumen Bs</a>
-        <a href="https://github.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/blob/main/data/volumen_usd.csv" target="_blank">Volumen USD</a>
-      </div>
-    </div>
-  </div>
-</header>
-
-<!-- TICKER TAPE -->
-<div class="ticker-tape">
-  <div class="tape-cell">
-    <div class="tape-label">IBC</div>
-    <div class="tape-value" id="t-ibc">—</div>
-    <div class="tape-change neu" id="t-ibc-c">—</div>
-  </div>
-  <div class="tape-cell">
-    <div class="tape-label">Índice Financiero</div>
-    <div class="tape-value" id="t-if">—</div>
-    <div class="tape-change neu" id="t-if-c">—</div>
-  </div>
-  <div class="tape-cell">
-    <div class="tape-label">Índice Industrial</div>
-    <div class="tape-value" id="t-ii">—</div>
-    <div class="tape-change neu" id="t-ii-c">—</div>
-  </div>
-  <div class="tape-cell">
-    <div class="tape-label">Tasa de Cambio BCV</div>
-    <div class="tape-value" id="t-tc">—</div>
-    <div class="tape-change neu">Bs / USD</div>
-  </div>
-  <div class="tape-cell">
-    <div class="tape-label">Vol. Mercado (USD)</div>
-    <div class="tape-value" id="t-vol">—</div>
-    <div class="tape-change neu">Última sesión</div>
-  </div>
-  <div class="tape-cell">
-    <div class="tape-label">Última sesión</div>
-    <div class="tape-value" id="t-fecha">—</div>
-    <div class="tape-change neu">Día hábil bursátil</div>
-  </div>
-</div>
-
-<main>
-
-  <!-- ÍNDICES -->
-  <section id="sec-indices">
-    <div class="section-row">
-      <div class="section-tag">Índices del Mercado</div>
-      <div class="section-rule"></div>
-    </div>
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title" id="idx-card-title">IBC — Índice Bursátil de Caracas</div>
-        <div class="controls">
-          <div class="seg" id="idx-tabs">
-            <button class="seg-btn active" data-col="IBC" data-label="IBC — Índice Bursátil de Caracas">IBC</button>
-            <button class="seg-btn" data-col="IF" data-label="Índice Financiero">Financiero</button>
-            <button class="seg-btn" data-col="II" data-label="Índice Industrial">Industrial</button>
-          </div>
-          <div class="seg" id="idx-range">
-            <button class="seg-btn" data-days="30">1M</button>
-            <button class="seg-btn" data-days="90">3M</button>
-            <button class="seg-btn active" data-days="180">6M</button>
-            <button class="seg-btn" data-days="365">1A</button>
-            <button class="seg-btn" data-days="9999">Todo</button>
-          </div>
-        </div>
-      </div>
-      <div class="card-body" style="padding-bottom:8px">
-        <div id="chart-indices" style="width:100%;height:340px"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ACCIÓN -->
-  <section id="sec-accion">
-    <div class="section-row">
-      <div class="section-tag">Análisis por Acción</div>
-      <div class="section-rule"></div>
-    </div>
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title" id="tkr-card-title">Serie Histórica</div>
-        <div class="controls">
-          <select id="sel-ticker"></select>
-          <select id="sel-dtype">
-            <option value="usd">USD</option>
-            <option value="bs">Bs</option>
-            <option value="cant_ops">Cant. &amp; Ops</option>
-          </select>
-          <div class="seg" id="tkr-range">
-            <button class="seg-btn" data-days="30">1M</button>
-            <button class="seg-btn active" data-days="90">3M</button>
-            <button class="seg-btn" data-days="180">6M</button>
-            <button class="seg-btn" data-days="365">1A</button>
-            <button class="seg-btn" data-days="9999">Todo</button>
-          </div>
-        </div>
-      </div>
-      <div class="card-body" style="padding-bottom:8px">
-        <div id="chart-ticker" style="width:100%;height:340px"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- VOLUMEN TOTAL -->
-  <section id="sec-volumen">
-    <div class="section-row">
-      <div class="section-tag">Volumen Total de Mercado</div>
-      <div class="section-rule"></div>
-    </div>
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title">Monto Negociado por Sesión</div>
-        <div class="controls">
-          <div class="seg" id="vol-ccy">
-            <button class="seg-btn active" data-ccy="usd">USD</button>
-            <button class="seg-btn" data-ccy="bs">Bs</button>
-          </div>
-          <div class="seg" id="vol-range">
-            <button class="seg-btn" data-days="30">1M</button>
-            <button class="seg-btn active" data-days="90">3M</button>
-            <button class="seg-btn" data-days="180">6M</button>
-            <button class="seg-btn" data-days="365">1A</button>
-            <button class="seg-btn" data-days="9999">Todo</button>
-          </div>
-        </div>
-      </div>
-      <div class="card-body" style="padding-bottom:8px">
-        <div id="chart-vol-total" style="width:100%;height:300px"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- WINNERS / LOSERS -->
-  <section id="sec-rendimiento">
-    <div class="section-row">
-      <div class="section-tag">Rendimiento del Período</div>
-      <div class="section-rule"></div>
-    </div>
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title">Retorno por Instrumento</div>
-        <div class="controls">
-          <div class="seg" id="wl-period">
-            <button class="seg-btn" data-period="7d">Semanal</button>
-            <button class="seg-btn active" data-period="30d">Mensual</button>
-            <button class="seg-btn" data-period="ytd">YTD</button>
-            <button class="seg-btn" data-period="1y">Anual</button>
-          </div>
-          <select id="sel-wl-ccy">
-            <option value="usd">USD</option>
-            <option value="bs">Bs</option>
-          </select>
-        </div>
-      </div>
-      <div class="card-body">
-        <div class="grid-2">
-          <div>
-            <div class="perf-head win">▲ Top 5 — Mayores Alzas</div>
-            <table class="perf-table">
-              <thead><tr>
-                <th>#</th><th>Instrumento</th><th>Retorno</th><th>Días neg.</th>
-              </tr></thead>
-              <tbody id="tbody-winners"></tbody>
-            </table>
-          </div>
-          <div>
-            <div class="perf-head lose">▼ Top 5 — Mayores Bajas</div>
-            <table class="perf-table">
-              <thead><tr>
-                <th>#</th><th>Instrumento</th><th>Retorno</th><th>Días neg.</th>
-              </tr></thead>
-              <tbody id="tbody-losers"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  <div class="footer-brand">Bolsa de Valores de Caracas — Datos Históricos Abiertos</div>
-  <div>
-    Fuente: <a href="https://www.bolsadecaracas.com" target="_blank">bolsadecaracas.com</a>
-    &nbsp;·&nbsp;
-    <a href="https://github.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas" target="_blank">GitHub</a>
-  </div>
-</footer>
-
+<div id="app"><div class="msg">Cargando datos…</div></div>
 <script>
-// ── URLs ──
-const BASE    = "https://raw.githubusercontent.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/main/data/";
-const TKR_URL = "https://raw.githubusercontent.com/carlosgleons/datos_bolsa_de_valores-_de-_caracas/main/TKR.csv";
+'use strict';
+// ============================================================================
+// Bolsa de Valores de Caracas y BCV · página de datos
+// Esta página solo presenta: todos los archivos que lee los genera R
+// (actualizar_bolsa.R y actualizar_bcv.R). Notas de lectura: LEEME.md.
+// ============================================================================
 
-const URLS = {
-  precios_usd: BASE+"precios_usd.csv", precios_bs: BASE+"precios_bs.csv",
-  vol_usd:     BASE+"volumen_usd.csv", vol_bs:     BASE+"volumen_bs.csv",
-  ops:         BASE+"operaciones.csv", cant:        BASE+"cantidades.csv",
-  meta:        BASE+"metadata.csv",
+const ARCH = {
+  precios_bs: 'data/precios_bs.csv', precios_usd: 'data/precios_usd.csv',
+  volumen_bs: 'data/volumen_bs.csv', volumen_usd: 'data/volumen_usd.csv',
+  cantidades: 'data/cantidades.csv', operaciones: 'data/operaciones.csv',
+  eventos: 'eventos_corporativos.csv', tkr: 'TKR.csv',
+  diaria: 'data/bcv/web/bcv_diaria.csv', semanal: 'data/bcv/web/bcv_semanal.csv',
+  mensual: 'data/bcv/web/bcv_mensual.csv', bancos: 'data/bcv/web/bcv_bancos.csv'
 };
+const GRUPO_BVC = ['precios_bs', 'precios_usd', 'volumen_bs', 'volumen_usd', 'cantidades', 'operaciones', 'eventos', 'tkr'];
+const GRUPO_BCV = ['diaria', 'semanal', 'mensual', 'bancos'];
+const INDICES = ['IBC', 'IF', 'II'];
+const COL = { IBC: '#0d1e35', IF: '#3d6a99', II: '#4d7c63', fx: '#c8973a', usd: '#a67820', eur: '#1a3a5c', vol: 'rgba(200,151,58,0.45)', monto: 'rgba(200,151,58,0.65)', hi: '#a67820', ev: '#6b5a7e' };
 
-// ── State ──
+// ---------------------------------------------------------------- textos
+const TXT = {
+  es: {
+    nav_m: 'MERCADO BURSÁTIL', nav_x: 'MACROECONOMÍA', exportar: 'EXPORTAR DATOS', cargando: 'Cargando datos…',
+    error: 'No se pudieron cargar los datos.', fuente: 'FUENTE', y: 'Y',
+    IBC: 'IBC', IF: 'FINANCIERO', II: 'INDUSTRIAL', IBC_l: 'IBC', IF_l: 'Financiero', II_l: 'Industrial',
+    bsusd: 'BS / USD', bseur: 'BS / EUR', monto_usd: 'MONTO USD', ult_sesion: 'ÚLTIMA SESIÓN', ult_sesion_m: 'última sesión',
+    indices: 'ÍNDICES', tc: 'TIPO DE CAMBIO', tc_l: 'Bs/USD',
+    r1M: '1M', r3M: '3M', r6M: '6M', r1A: '1A', r5A: '5A', rTODO: 'TODO', rYTD: 'YTD',
+    accion: 'ACCIÓN', cant_ops: 'CANT. Y OPS.', eventos: 'EVENTOS', precio: 'Precio', volumen: 'Volumen',
+    evento_l: 'Evento corporativo', cantidad: 'Cantidad', operaciones: 'Operaciones',
+    monto: 'MONTO NEGOCIADO', rend: 'RENDIMIENTO', SEM: 'SEM.', MES: 'MES', YTD: 'YTD', ANO: 'AÑO',
+    alzas: 'MAYORES ALZAS', bajas: 'MAYORES BAJAS', sin_datos: 'Sin datos',
+    pv: 'PRECIOS Y VOLUMEN', PRECIO: 'PRECIO', VOLUMEN: 'VOLUMEN', acciones: 'ACCIONES', elegir: 'Elegir acciones',
+    th_accion: 'ACCIÓN', p_ult: 'ÚLTIMO', p_sem: 'ÚLTIMA SEMANA', p_mes: 'HACE 1 MES', p_ytd: 'YTD', p_ano: 'HACE 1 AÑO',
+    v_ult: 'ÚLTIMA SESIÓN', v_sem: 'ÚLTIMA SEMANA', v_mes: 'ÚLTIMO MES', v_ytd: 'YTD', v_ano: 'ÚLTIMO AÑO',
+    ev_t: 'EVENTOS CORPORATIVOS', TODOS: 'TODOS', SPLITS: 'SPLITS Y CANJES', DIVID: 'DIVIDENDOS EN ACCIONES', EMIS: 'EMISIONES',
+    fecha_ex: 'FECHA EX', evento: 'EVENTO', detalle: 'DETALLE', factor: 'FACTOR', fuente_c: 'FUENTE',
+    ver_todos: 'Ver todos', ver_menos: 'Ver menos',
+    inpc: 'INPC', venta: 'venta', mensual_m: 'mensual', liq_k: 'LIQUIDEZ (M2)', base_k: 'BASE MONETARIA', res_k: 'RESERVAS',
+    mm_bs: 'MM Bs', mm_usd: 'MM USD',
+    tc_of: 'TIPO DE CAMBIO OFICIAL', AMBOS: 'AMBOS', bs_unidad: 'Bs por unidad, venta',
+    VMEN: 'VAR. MENSUAL', VACU: 'ACUMULADA', VINT: 'INTERANUAL', f_men: 'Mensual', f_acu: 'Acumulada', f_int: 'Interanual',
+    liq_t: 'LIQUIDEZ Y BASE MONETARIA', BS: 'BS', USD: 'USD', NIVEL: 'NIVEL', VAR: 'VAR. %',
+    u_bill: 'Billones de Bs', u_musd: 'Millones de USD', u_var: 'Variación interanual, %',
+    liq_l: 'Liquidez (M2)', base_l: 'Base monetaria',
+    bancos: 'TASAS INFORMATIVAS POR BANCO', banco: 'BANCO', compra: 'COMPRA', venta_c: 'VENTA', otras: 'Otras instituciones',
+    volver: '← VOLVER', x_h1: 'Exportar datos', x_lead: 'Datos oficiales de la BVC y el BCV.',
+    series: 'SERIES', selec: 'seleccionadas', todas: 'todas', ninguna: 'ninguna', buscar: 'Buscar: IBC, BNC, INPC, liquidez…',
+    g_bvc: 'MERCADO (BVC)', g_cam: 'CAMBIARIO', g_pre: 'PRECIOS', g_mon: 'MONETARIO', g_tas: 'TASAS DE INTERÉS',
+    periodo: 'PERÍODO', desde: 'Desde', hasta: 'Hasta', disponible: 'Disponible', a: 'a',
+    frec_fmt: 'FRECUENCIA Y FORMATO', frecuencia: 'Frecuencia', agregacion: 'Agregación', formato: 'Formato', estructura: 'Estructura',
+    ORIGINAL: 'ORIGINAL', SEMANAL: 'SEMANAL', MENSUAL: 'MENSUAL', ANUAL: 'ANUAL', ULTIMO: 'ÚLTIMO VALOR', PROMEDIO: 'PROMEDIO',
+    ANCHA: 'ANCHA', LARGA: 'LARGA', vista: 'VISTA PREVIA', filas: 'filas', columnas: 'columnas', obs: 'observaciones',
+    descargar: 'DESCARGAR', fuentes_x: 'Fuentes: BVC y BCV. Montos del BCV en bolívares de 2021.', elige: 'Elija al menos una serie.',
+    diaria: 'diaria', semanal: 'semanal', mensual: 'mensual', anual: 'anual', original: 'original',
+    precio_bs: 'precio Bs', precio_usd: 'precio USD', monto_bs: 'monto Bs', monto_usd_s: 'monto USD', cantidad_s: 'cantidad', operaciones_s: 'operaciones',
+    tc_bvc: 'Tipo de cambio del boletín BVC', if_s: 'Índice financiero', ii_s: 'Índice industrial',
+    s_tc_usd_venta: 'Bs/USD oficial, venta', s_tc_eur_venta: 'Bs/EUR oficial, venta', s_tc_usd_historico_venta: 'Bs/USD oficial, serie histórica',
+    s_inpc_general_nacional_indice: 'INPC nacional, índice', s_inpc_general_nacional_var_mensual: 'INPC nacional, variación mensual',
+    s_liq_liquidez_m2: 'Liquidez monetaria (M2)', s_liq_dinero_m1: 'Dinero (M1)', s_base_monetaria: 'Base monetaria',
+    s_ri_total: 'Reservas internacionales', s_reservas_excedentes_monto: 'Reservas bancarias excedentes',
+    s_interbancario_1d_tasa_prom: 'Interbancario a un día, tasa promedio', s_interbancario_1d_monto: 'Interbancario a un día, monto',
+    s_tasa_activa: 'Tasa activa', s_tasa_pasiva_ahorro: 'Tasa pasiva, ahorro', s_tasa_pasiva_plazo_90d: 'Tasa pasiva, plazo 90 días',
+    meses: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+    k: 'mil', M: 'M', B: 'mil M'
+  },
+  en: {
+    nav_m: 'STOCK MARKET', nav_x: 'MACROECONOMY', exportar: 'EXPORT DATA', cargando: 'Loading data…',
+    error: 'The data could not be loaded.', fuente: 'SOURCE', y: 'AND',
+    IBC: 'IBC', IF: 'FINANCIAL', II: 'INDUSTRIAL', IBC_l: 'IBC', IF_l: 'Financial', II_l: 'Industrial',
+    bsusd: 'BS / USD', bseur: 'BS / EUR', monto_usd: 'TURNOVER USD', ult_sesion: 'LAST SESSION', ult_sesion_m: 'last session',
+    indices: 'INDICES', tc: 'EXCHANGE RATE', tc_l: 'Bs/USD',
+    r1M: '1M', r3M: '3M', r6M: '6M', r1A: '1Y', r5A: '5Y', rTODO: 'ALL', rYTD: 'YTD',
+    accion: 'STOCK', cant_ops: 'SHARES & TRADES', eventos: 'EVENTS', precio: 'Price', volumen: 'Volume',
+    evento_l: 'Corporate action', cantidad: 'Shares traded', operaciones: 'Trades',
+    monto: 'TURNOVER', rend: 'RETURNS', SEM: 'WEEK', MES: 'MONTH', YTD: 'YTD', ANO: 'YEAR',
+    alzas: 'TOP GAINERS', bajas: 'TOP LOSERS', sin_datos: 'No data',
+    pv: 'PRICES AND VOLUME', PRECIO: 'PRICE', VOLUMEN: 'VOLUME', acciones: 'STOCKS', elegir: 'Choose stocks',
+    th_accion: 'STOCK', p_ult: 'LAST', p_sem: 'LAST WEEK', p_mes: '1 MONTH AGO', p_ytd: 'YTD', p_ano: '1 YEAR AGO',
+    v_ult: 'LAST SESSION', v_sem: 'LAST WEEK', v_mes: 'LAST MONTH', v_ytd: 'YTD', v_ano: 'LAST YEAR',
+    ev_t: 'CORPORATE ACTIONS', TODOS: 'ALL', SPLITS: 'SPLITS AND EXCHANGES', DIVID: 'STOCK DIVIDENDS', EMIS: 'ISSUES',
+    fecha_ex: 'EX-DATE', evento: 'EVENT', detalle: 'DETAIL', factor: 'FACTOR', fuente_c: 'SOURCE',
+    ver_todos: 'Show all', ver_menos: 'Show less',
+    inpc: 'CPI', venta: 'ask', mensual_m: 'monthly', liq_k: 'MONEY SUPPLY (M2)', base_k: 'MONETARY BASE', res_k: 'RESERVES',
+    mm_bs: 'Bs mn', mm_usd: 'USD mn',
+    tc_of: 'OFFICIAL EXCHANGE RATE', AMBOS: 'BOTH', bs_unidad: 'Bs per unit, ask',
+    VMEN: 'MONTHLY', VACU: 'YEAR TO DATE', VINT: 'YEAR ON YEAR', f_men: 'Monthly', f_acu: 'Year to date', f_int: 'Year on year',
+    liq_t: 'MONEY SUPPLY AND MONETARY BASE', BS: 'BS', USD: 'USD', NIVEL: 'LEVEL', VAR: 'CHANGE %',
+    u_bill: 'Bs trillion', u_musd: 'USD million', u_var: 'Year-on-year change, %',
+    liq_l: 'Money supply (M2)', base_l: 'Monetary base',
+    bancos: 'BANK EXCHANGE RATES', banco: 'BANK', compra: 'BID', venta_c: 'ASK', otras: 'Other institutions',
+    volver: '← BACK', x_h1: 'Export data', x_lead: 'Official data from the BVC and the BCV.',
+    series: 'SERIES', selec: 'selected', todas: 'all', ninguna: 'none', buscar: 'Search: IBC, BNC, CPI, money supply…',
+    g_bvc: 'MARKET (BVC)', g_cam: 'EXCHANGE RATES', g_pre: 'PRICES', g_mon: 'MONETARY', g_tas: 'INTEREST RATES',
+    periodo: 'PERIOD', desde: 'From', hasta: 'To', disponible: 'Available', a: 'to',
+    frec_fmt: 'FREQUENCY AND FORMAT', frecuencia: 'Frequency', agregacion: 'Aggregation', formato: 'Format', estructura: 'Layout',
+    ORIGINAL: 'ORIGINAL', SEMANAL: 'WEEKLY', MENSUAL: 'MONTHLY', ANUAL: 'ANNUAL', ULTIMO: 'LAST VALUE', PROMEDIO: 'AVERAGE',
+    ANCHA: 'WIDE', LARGA: 'LONG', vista: 'PREVIEW', filas: 'rows', columnas: 'columns', obs: 'observations',
+    descargar: 'DOWNLOAD', fuentes_x: 'Sources: BVC and BCV. BCV amounts in 2021 bolívars.', elige: 'Choose at least one series.',
+    diaria: 'daily', semanal: 'weekly', mensual: 'monthly', anual: 'annual', original: 'original',
+    precio_bs: 'price Bs', precio_usd: 'price USD', monto_bs: 'turnover Bs', monto_usd_s: 'turnover USD', cantidad_s: 'shares traded', operaciones_s: 'trades',
+    tc_bvc: 'Exchange rate in the BVC bulletin', if_s: 'Financial index', ii_s: 'Industrial index',
+    s_tc_usd_venta: 'Official Bs/USD, ask', s_tc_eur_venta: 'Official Bs/EUR, ask', s_tc_usd_historico_venta: 'Official Bs/USD, historical series',
+    s_inpc_general_nacional_indice: 'National CPI, index', s_inpc_general_nacional_var_mensual: 'National CPI, monthly change',
+    s_liq_liquidez_m2: 'Money supply (M2)', s_liq_dinero_m1: 'Money (M1)', s_base_monetaria: 'Monetary base',
+    s_ri_total: 'International reserves', s_reservas_excedentes_monto: 'Excess bank reserves',
+    s_interbancario_1d_tasa_prom: 'Overnight interbank, average rate', s_interbancario_1d_monto: 'Overnight interbank, amount',
+    s_tasa_activa: 'Lending rate', s_tasa_pasiva_ahorro: 'Deposit rate, savings', s_tasa_pasiva_plazo_90d: 'Deposit rate, 90-day term',
+    meses: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    k: 'K', M: 'M', B: 'B'
+  }
+};
+const TIPOS_EN = {
+  'Ajuste de acciones en circulación': 'Shares outstanding adjustment', 'Aumento de capital': 'Capital increase',
+  'Cambio de valor nominal': 'Par value change', 'Contrasplit (canje)': 'Reverse split (exchange)',
+  'Dividendo en acciones': 'Stock dividend', 'Dividendo en acciones (pendiente)': 'Stock dividend (pending)',
+  'Dividendo en acciones + contrasplit': 'Stock dividend + reverse split',
+  'Oferta pública de acciones (en curso)': 'Public share offering (ongoing)', 'Suscripción de acciones': 'Share subscription'
+};
+const BANCOS = { banco_de_venezuela: 'Banco de Venezuela', bbva_provincial: 'BBVA Provincial', banesco: 'Banesco',
+  banco_nacional_de_credito_bnc: 'BNC', n58_banco_digital: 'N58 Banco Digital', banco_mercantil: 'Mercantil',
+  bfc_banco_fondo_comun: 'BFC', bod: 'BOD', r4: 'R4', delsur: 'DelSur', '100_banco': '100% Banco' };
+
+// ---------------------------------------------------------------- estado
 const S = {
-  data:     {},
-  tkrMap:   {},       // ticker → nombre completo
-  tickers:  [],
-  idxCol:   "IBC",
-  idxDays:  180,
-  tkrDays:  90,
-  volDays:  90,
-  volCcy:   "usd",
-  wlPeriod: "30d",
+  lang: (new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang') || 'es') === 'en' ? 'en' : 'es',
+  page: 'mercado', d: {},
+  idx: { sel: ['IBC'], r: 'TODO', fx: true },
+  acc: { tk: null, m: 'USD', r: '3M', fx: false, ev: true },
+  monto: { c: 'USD', r: '3M' },
+  rend: { p: 'MES', c: 'USD' },
+  pv: { m: 'PRECIO', c: 'USD', sel: null, open: false },
+  ev: { f: 'TODOS', all: false },
+  tcm: { v: 'AMBOS' }, inpc: { v: 'VMEN' }, liq: { c: 'BS', m: 'NIVEL' },
+  x: { sel: ['IBC', 'TC_BVC', 'BNC|precio_bs'], q: '', r: '1A', desde: '', hasta: '', f: 'MENSUAL', agg: 'ULTIMO', fmt: 'XLSX', e: 'ANCHA' }
 };
+const t = (k) => (TXT[S.lang][k] ?? TXT.es[k] ?? k);
 
-// ── Plotly theme ──
-const THEME = {
-  paper_bgcolor: "#ffffff",
-  plot_bgcolor:  "#ffffff",
-  font:   { family:"'Barlow', sans-serif", color:"#3a5070", size:11 },
-  margin: { t:36, r:88, b:44, l:72 },
-  xaxis: {
-    gridcolor:"#dde3ec", linecolor:"#5a7a9a", linewidth:2,
-    tickfont:{size:10,color:"#2a4060"}, showgrid:true, zeroline:false,
-    tickcolor:"#5a7a9a", ticks:"outside", ticklen:4,
-  },
-  yaxis: {
-    gridcolor:"#dde3ec", linecolor:"#5a7a9a", linewidth:2,
-    tickfont:{size:10,color:"#2a4060"}, showgrid:true, zeroline:false,
-    tickcolor:"#5a7a9a", ticks:"outside", ticklen:4,
-  },
-  hovermode: "x unified",
-  hoverlabel: {
-    bgcolor:"#0d1e35", bordercolor:"#1a3a5c",
-    font:{ family:"'DM Mono', monospace", size:11, color:"#ffffff" },
-    namelength: -1,
-  },
-};
-const CFG = { displayModeBar:false, responsive:true };
-
-// ── Utils ──
-function loadCSV(url) {
-  return new Promise((res,rej) =>
-    Papa.parse(url,{download:true,header:true,skipEmptyLines:true,complete:r=>res(r.data),error:rej})
-  );
+// ---------------------------------------------------------------- utilidades
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DIA = 864e5;
+const aDia = (iso) => Math.round(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / DIA);
+const aIso = (d) => new Date(d * DIA).toISOString().slice(0, 10);
+const fFecha = (d) => { const s = typeof d === 'number' ? aIso(d) : d; return S.lang === 'es' ? s.slice(8, 10) + '-' + s.slice(5, 7) + '-' + s.slice(0, 4) : s; };
+const mesAnt = (d, n) => { const x = new Date(d * DIA); x.setUTCMonth(x.getUTCMonth() - n); return Math.round(x.getTime() / DIA); };
+const MENOS = '−';
+function num(v, dec = 2) {
+  if (v == null || !isFinite(v)) return '–';
+  const [mil, decs] = S.lang === 'es' ? ['.', ','] : [',', '.'];
+  const s = Math.abs(v).toFixed(dec);
+  let [e, f] = s.split('.');
+  e = e.replace(/\B(?=(\d{3})+(?!\d))/g, mil);
+  return (v < 0 && +s !== 0 ? MENOS : '') + e + (f ? decs + f : '');
 }
-// Carga con delimitador custom (para TKR.csv con punto y coma)
-function loadCSVSep(url, sep) {
-  return new Promise((res,rej) =>
-    Papa.parse(url,{download:true,header:true,skipEmptyLines:true,delimiter:sep,complete:r=>res(r.data),error:rej})
-  );
+const pct = (v, dec = 2) => !isFinite(v) ? '–' : (v > 0 ? '+' : '') + num(v, dec) + (S.lang === 'es' ? ' %' : '%');
+function compacto(v, paso) {
+  if (v === 0) return '0';
+  const a = Math.abs(paso || v);
+  if (a >= 1e9) return num(v / 1e9, paso % 1e9 ? 1 : 0) + ' ' + t('B');
+  if (a >= 1e6) return num(v / 1e6, paso % 1e6 ? 1 : 0) + ' ' + t('M');
+  if (a >= 1e3 && Math.abs(v) >= 1e3) return num(v / 1e3, paso % 1e3 ? 1 : 0) + ' ' + t('k');
+  return num(v, decPaso(paso));
 }
-function sliceDays(rows, days, key="Fecha") {
-  if (!rows||days>=9999) return rows||[];
-  const cut=new Date(); cut.setDate(cut.getDate()-days);
-  return rows.filter(r=>new Date(r[key])>=cut);
-}
-function col(rows,key)   { return rows.map(r=>{ const v=r[key]; return(v===""||v===undefined||v===null)?null:+v; }); }
-function dates(rows,key="Fecha") { return rows.map(r=>r[key]); }
-function fmt(n,d=2) {
-  if(n===null||n===undefined||isNaN(n)) return"—";
-  return n.toLocaleString("es-VE",{minimumFractionDigits:d,maximumFractionDigits:d});
-}
-function fmtPct(n) { if(n===null||isNaN(n))return"—"; return(n>=0?"+":"")+n.toFixed(2)+"%"; }
-function pctClass(n) { return n>0?"pos":n<0?"neg":"neu"; }
+const plano = (v, paso) => num(v, decPaso(paso));
+const decPaso = (p) => p >= 1 || !p ? 0 : Math.min(6, Math.ceil(-Math.log10(p) - 1e-9));
+const precioDec = (v, cur) => cur === 'USD' ? (v < 0.01 ? 6 : 4) : (v < 1 ? 4 : 2);
+const nombreCorto = (n) => String(n || '').replace(/^C\.A\.\s+/, '').replace(/,?\s*(S\.A\.C\.A\.|S\.A\.|C\.A\.?)(?=\s|,|$)/g, '').replace(/\s+Clase\s+\w+$/, '').replace(/[,\s]+$/, '').trim();
+const bancoNombre = (id) => id === 'otras_instituciones' ? t('otras') : (BANCOS[id] || id.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '));
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-const META_COLS = new Set(["Fecha","TC","IBC","IF","II"]);
-function validTickers(df) {
-  if(!df||!df.length) return[];
-  return Object.keys(df[0]).filter(k=>!META_COLS.has(k)).filter(t=>{
-    const v=df.map(r=>+r[t]).filter(v=>!isNaN(v)&&v>0);
-    return v.length>=5;
-  });
-}
-
-// ── Tape ──
-function renderTape() {
-  const df=S.data.precios_bs; if(!df||df.length<2) return;
-  const last=df[df.length-1], prev=df[df.length-2];
-
-  [["IBC","t-ibc","t-ibc-c",0],["IF","t-if","t-if-c",2],["II","t-ii","t-ii-c",2]].forEach(([c,vi,ci,d])=>{
-    const v=+last[c], p=+prev[c], chg=p?(v-p)/p*100:null;
-    const el=document.getElementById(vi), ec=document.getElementById(ci);
-    if(el) el.textContent=fmt(v,d);
-    if(ec){ ec.textContent=fmtPct(chg); ec.className="tape-change "+pctClass(chg); }
-  });
-
-  const tc=document.getElementById("t-tc");
-  if(tc) tc.textContent=fmt(+last["TC"],4);
-
-  const fel=document.getElementById("t-fecha");
-  if(fel) fel.textContent=last["Fecha"];
-
-  const meta=S.data.meta, lu=document.getElementById("last-update");
-  if(meta&&lu){ const r=meta.find(r=>r.campo==="ultima_actualizacion"); if(r) lu.textContent="Actualizado "+r.valor; }
-
-  // Volumen total de mercado (USD) de la última sesión
-  const volDf=S.data.vol_usd;
-  if(volDf&&volDf.length) {
-    const lastV=volDf[volDf.length-1];
-    const tkrCols=Object.keys(lastV).filter(k=>!META_COLS.has(k));
-    let total=0;
-    tkrCols.forEach(k=>{ const v=+lastV[k]; if(!isNaN(v)&&v>0) total+=v; });
-    const tv=document.getElementById("t-vol");
-    if(tv) tv.textContent=total>0?fmt(total,0):"—";
+// CSV con comillas; devuelve filas de texto
+function csvFilas(txt, sep = ',') {
+  const filas = []; let fila = [], campo = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (q) {
+      if (c === '"') { if (txt[i + 1] === '"') { campo += '"'; i++; } else q = false; } else campo += c;
+    } else if (c === '"') q = true;
+    else if (c === sep) { fila.push(campo); campo = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && txt[i + 1] === '\n') i++;
+      fila.push(campo); campo = ''; if (fila.length > 1 || fila[0] !== '') filas.push(fila); fila = [];
+    } else campo += c;
   }
+  if (campo !== '' || fila.length) { fila.push(campo); filas.push(fila); }
+  return filas;
+}
+// Tabla ancha: primera columna fecha, el resto números
+function ancha(txt) {
+  const f = csvFilas(txt); const cab = f[0]; const n = f.length - 1;
+  const fechas = new Array(n), dias = new Float64Array(n), cols = {};
+  cab.slice(1).forEach((c) => { cols[c] = new Float64Array(n); });
+  for (let i = 0; i < n; i++) {
+    const r = f[i + 1]; fechas[i] = r[0]; dias[i] = aDia(r[0]);
+    for (let j = 1; j < cab.length; j++) { const s = r[j]; cols[cab[j]][i] = s === undefined || s === '' || s === 'NA' ? NaN : +s; }
+  }
+  return { fechas, dias, cols, nombres: cab.slice(1) };
+}
+function objetos(txt, sep = ',') {
+  const f = csvFilas(txt.replace(/^﻿/, ''), sep); const cab = f[0];
+  return f.slice(1).map((r) => Object.fromEntries(cab.map((c, j) => [c, r[j] ?? ''])));
+}
+// Último índice con dato finito en o antes del día dado
+function hasta(dias, col, dia) {
+  let lo = 0, hi = dias.length - 1, k = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (dias[m] <= dia) { k = m; lo = m + 1; } else hi = m - 1; }
+  while (k >= 0 && !isFinite(col[k])) k--;
+  return k;
+}
+const ultimo = (col) => { let k = col.length - 1; while (k >= 0 && !isFinite(col[k])) k--; return k; };
+
+// ---------------------------------------------------------------- carga
+const cargas = {};
+function cargar(nombres) {
+  return Promise.all(nombres.map((n) => cargas[n] ??= fetch(ARCH[n], { cache: 'no-cache' }).then((r) => {
+    if (!r.ok) throw new Error(ARCH[n] + ': ' + r.status);
+    return r.text();
+  }).then((txt) => {
+    if (n === 'eventos') S.d[n] = objetos(txt);
+    else if (n === 'tkr') S.d[n] = Object.fromEntries(objetos(txt, ';').map((o) => [o.Ticker, nombreCorto(o.Nombre)]));
+    else if (n === 'bancos') S.d[n] = objetos(txt);
+    else S.d[n] = ancha(txt);
+  })));
 }
 
-// ── Índices chart ──
-function renderIndices() {
-  const df=S.data.precios_bs; if(!df||!df.length) return;
-  const rows=sliceDays(df,S.idxDays); if(!rows.length) return;
-  const xs=dates(rows), ys=col(rows,S.idxCol);
-  const first=ys.find(v=>v!==null&&v>0)||0;
-  const last=[...ys].reverse().find(v=>v!==null&&v>0)||0;
-  const up=last>=first;
-  const lineC=up?"#1a3a5c":"#b85c5c";
-  const fillC=up?"rgba(26,58,92,0.07)":"rgba(184,92,92,0.06)";
-
-  Plotly.react("chart-indices",[{
-    x:xs, y:ys, type:"scatter", mode:"lines",
-    line:{color:lineC,width:2.5},
-    fill:"tozeroy", fillcolor:fillC,
-    name:S.idxCol,
-    hovertemplate:"%{x}<br><b>"+S.idxCol+": %{y:,.2f}</b><extra></extra>",
-  }],{ ...THEME, yaxis:{...THEME.yaxis,tickformat:",.0f"} },CFG);
+// ---------------------------------------------------------------- gráfico
+// Líneas y barras en SVG, eje de tiempo, uno o dos ejes verticales,
+// marcas de eventos y un indicador que sigue al cursor.
+function pasoBonito(rango, n) {
+  const crudo = rango / n, p = Math.pow(10, Math.floor(Math.log10(crudo))), f = crudo / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
 }
-
-// ── Ticker chart ──
-function renderTicker() {
-  const ticker=document.getElementById("sel-ticker").value;
-  const dtype =document.getElementById("sel-dtype").value;
-  if(!ticker) return;
-
-  // Nombre completo para título y tooltip
-  const tkrName=S.tkrMap[ticker]||ticker;
-  const titleEl=document.getElementById("tkr-card-title");
-  if(titleEl) titleEl.textContent=tkrName+" · "+ticker;
-
-  const rows_usd=sliceDays(S.data.precios_usd, S.tkrDays);
-  const rows_bs =sliceDays(S.data.precios_bs,  S.tkrDays);
-  const rows_vu =sliceDays(S.data.vol_usd,     S.tkrDays);
-  const rows_vb =sliceDays(S.data.vol_bs,      S.tkrDays);
-  const rows_ops=sliceDays(S.data.ops,          S.tkrDays);
-  const rows_cnt=sliceDays(S.data.cant,         S.tkrDays);
-
-  const TITLE_FONT={ family:"'Barlow', sans-serif", size:10, color:"#2a4060" };
-
-  const yBase={
-    ...THEME.yaxis,
-    titlefont:TITLE_FONT,
-    title:{ font:TITLE_FONT, standoff:6 },
-    tickfont:{ size:10, color:"#2a4060" },
-  };
-  const y2Base={
-    overlaying:"y", side:"right", showgrid:false,
-    linecolor:"#5a7a9a", linewidth:2,
-    zeroline:false, tickcolor:"#5a7a9a", ticks:"outside", ticklen:4,
-    titlefont:TITLE_FONT,
-    title:{ font:TITLE_FONT, standoff:6 },
-    tickfont:{ size:10, color:"#2a4060" },
-    showticklabels:true,
-  };
-
-  if(dtype==="usd"||dtype==="bs") {
-    const isBs=dtype==="bs";
-    const priceRows=isBs?rows_bs:rows_usd;
-    const volRows  =isBs?rows_vb:rows_vu;
-    const xs =dates(priceRows), ys=col(priceRows,ticker);
-    const vxs=dates(volRows),   vys=col(volRows,ticker);
-    const first=ys.find(v=>v!==null&&v>0)||0;
-    const lastV=[...ys].reverse().find(v=>v!==null&&v>0)||0;
-    const lineC=lastV>=first?"#1a3a5c":"#b85c5c";
-    const ccy=isBs?"Bs":"USD";
-    const traces=[
-      { x:xs,  y:ys,  type:"scatter", mode:"lines",
-        line:{color:lineC,width:2.5}, name:"Precio "+ccy, yaxis:"y",
-        hovertemplate:"%{x}<br><b>"+tkrName+": %{y:,.4f} "+ccy+"</b><extra></extra>" },
-      { x:vxs, y:vys, type:"bar",
-        marker:{color:"rgba(200,151,58,0.22)",line:{width:0}},
-        name:"Vol. "+ccy, yaxis:"y2",
-        hovertemplate:"Vol: %{y:,.0f}<extra></extra>" },
-    ];
-    Plotly.react("chart-ticker",traces,{
-      ...THEME,
-      yaxis:  {...yBase,  title:{text:"Precio ("+ccy+")",  font:TITLE_FONT, standoff:6}},
-      yaxis2: {...y2Base, title:{text:"Volumen ("+ccy+")", font:TITLE_FONT, standoff:6}},
-      barmode:"overlay",
-      legend:{ bgcolor:"transparent", font:{size:10,color:"#3a5070"}, orientation:"h", y:1.08, x:0 },
-    },CFG);
-
+function dominio(vals, cero) {
+  let lo = Infinity, hi = -Infinity;
+  for (const v of vals) if (isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  if (!isFinite(lo)) { lo = 0; hi = 1; }
+  if (cero) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
+  if (hi === lo) { hi = lo === 0 ? 1 : lo * 1.1; if (!cero) lo = lo * 0.9; }
+  const paso = pasoBonito(hi - lo, 4);
+  const a = Math.floor(lo / paso + 1e-9) * paso, b = Math.ceil(hi / paso - 1e-9) * paso;
+  const ticks = []; for (let v = a; v <= b + paso / 2; v += paso) ticks.push(+v.toFixed(10));
+  return { lo: a, hi: b === a ? a + paso : b, paso, ticks };
+}
+function marcasTiempo(x0, x1) {
+  const span = x1 - x0, M = t('meses'), out = [];
+  const paso = span > 1300 ? 12 : span > 540 ? 6 : span > 200 ? 3 : span > 62 ? 1 : 0;
+  const d0 = new Date(x0 * DIA);
+  if (paso) {
+    let y = d0.getUTCFullYear(), m = d0.getUTCMonth();
+    for (;;) {
+      if (m % paso === 0) {
+        const dia = Date.UTC(y, m, 1) / DIA;
+        if (dia > x1) break;
+        if (dia >= x0) out.push({ x: dia, l: paso === 12 ? String(y) : (paso >= 3 || m === 0 ? M[m] + ' ' + y : M[m]) });
+      }
+      if (++m > 11) { m = 0; y++; }
+      if (Date.UTC(y, m, 1) / DIA > x1) break;
+    }
   } else {
-    const xs   =dates(rows_cnt);
-    const yCant=col(rows_cnt,ticker);
-    const xsOps=dates(rows_ops);
-    const yOps =col(rows_ops,ticker);
-    const traces=[
-      { x:xs,    y:yCant, type:"bar",
-        marker:{color:"rgba(44,82,130,0.55)",line:{width:0}},
-        name:"Cant. acciones", yaxis:"y",
-        hovertemplate:"%{x}<br><b>Cant.: %{y:,.0f}</b><extra></extra>" },
-      { x:xsOps, y:yOps, type:"scatter", mode:"lines+markers",
-        line:{color:"#c8973a",width:2}, marker:{size:3,color:"#c8973a"},
-        name:"N° operaciones", yaxis:"y2",
-        hovertemplate:"N° ops: %{y:,.0f}<extra></extra>" },
-    ];
-    Plotly.react("chart-ticker",traces,{
-      ...THEME,
-      yaxis:  {...yBase,  title:{text:"Cantidad de acciones", font:TITLE_FONT, standoff:6}},
-      yaxis2: {...y2Base, title:{text:"N° de operaciones",    font:TITLE_FONT, standoff:6}},
-      barmode:"group",
-      legend:{ bgcolor:"transparent", font:{size:10,color:"#3a5070"}, orientation:"h", y:1.08, x:0 },
-    },CFG);
+    let y = d0.getUTCFullYear(), m = d0.getUTCMonth();
+    for (let k = 0; k < 6; k++) {
+      for (const dd of [1, 15]) { const dia = Date.UTC(y, m, dd) / DIA; if (dia >= x0 && dia <= x1) out.push({ x: dia, l: dd + ' ' + M[m] }); }
+      if (++m > 11) { m = 0; y++; }
+    }
   }
+  return out;
 }
-
-// ── Volumen total de mercado ──
-function renderVolTotal() {
-  const df=S.volCcy==="usd"?S.data.vol_usd:S.data.vol_bs;
-  if(!df||!df.length) return;
-  const rows=sliceDays(df,S.volDays);
-  if(!rows.length) return;
-
-  const tkrCols=Object.keys(rows[0]).filter(k=>!META_COLS.has(k));
-  const xs=dates(rows);
-  const ys=rows.map(r=>{
-    let sum=0;
-    tkrCols.forEach(k=>{ const v=+r[k]; if(!isNaN(v)&&v>0) sum+=v; });
-    return sum>0?sum:null;
+function grafico(host, cfg) {
+  host._cfg = cfg;
+  if (!host._ro) {
+    host._ro = new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; if (w !== host._w || h !== host._h) dibujar(host); });
+    host._ro.observe(host);
+  }
+  dibujar(host);
+}
+function dibujar(host) {
+  const cfg = host._cfg; if (!cfg) return;
+  const W = host.clientWidth, H = host.clientHeight; host._w = W; host._h = H;
+  if (W < 50 || H < 50) return;
+  const { x0, x1 } = cfg;
+  const lineas = (cfg.lineas || []).map((s) => recorte(s, x0, x1));
+  const barras = (cfg.barras || []).map((s) => recorte(s, x0, x1));
+  const ejes = {};
+  for (const lado of ['l', 'r', 'h']) {
+    const vals = [];
+    lineas.filter((s) => s.eje === lado).forEach((s) => vals.push(...s.y));
+    barras.filter((s) => s.eje === lado).forEach((s) => vals.push(...s.y));
+    if (vals.length) ejes[lado] = dominio(vals, cfg.cero?.[lado] ?? true);
+  }
+  // eventos: filas de etiquetas sin solaparse
+  const eventos = (cfg.eventos || []).filter((e) => e.x >= x0 && e.x <= x1).sort((a, b) => a.x - b.x);
+  const ml = ejes.l ? 56 : 12, mr = ejes.r ? 60 : 12, pw = W - ml - mr;
+  const fin = [-Infinity, -Infinity];
+  eventos.forEach((e) => {
+    const px = ml + (e.x - x0) / (x1 - x0 || 1) * pw, ancho = e.txt.length * 6.3 + 16;
+    e.px = px; e.fila = px - ancho / 2 > fin[0] + 6 ? 0 : px - ancho / 2 > fin[1] + 6 ? 1 : 0;
+    fin[e.fila] = px + ancho / 2;
   });
-
-  const ccy=S.volCcy==="usd"?"USD":"Bs";
-  const TITLE_FONT={ family:"'Barlow', sans-serif", size:10, color:"#2a4060" };
-
-  Plotly.react("chart-vol-total",[{
-    x:xs, y:ys, type:"bar",
-    marker:{ color:"rgba(200,151,58,0.65)", line:{color:"rgba(166,120,32,0.8)",width:0.5} },
-    name:"Vol. total "+ccy,
-    hovertemplate:"%{x}<br><b>Vol. total: %{y:,.0f} "+ccy+"</b><extra></extra>",
-  }],{
-    ...THEME,
-    xaxis:{
-      ...THEME.xaxis,
-      type:"category",   // discreto: solo dibuja sesiones reales (sin fines de semana ni feriados)
-      nticks:14,         // limita la densidad de etiquetas en rangos largos
-    },
-    yaxis:{
-      ...THEME.yaxis,
-      tickformat:",.0f",
-      title:{ text:"Monto negociado ("+ccy+")", font:TITLE_FONT, standoff:6 },
-    },
-    bargap:0.25,
-    margin:{ ...THEME.margin, l:90 },
-  },CFG);
-}
-
-// ── Winners / Losers ──
-function periodCutoff(p) {
-  const d=new Date();
-  if(p==="7d")  { d.setDate(d.getDate()-7);          return d; }
-  if(p==="30d") { d.setDate(d.getDate()-30);          return d; }
-  if(p==="1y")  { d.setFullYear(d.getFullYear()-1);   return d; }
-  if(p==="ytd") { return new Date(d.getFullYear(),0,1); }
-  return d;
-}
-
-function calcReturns(df,period) {
-  if(!df||!df.length||!S.tickers.length) return[];
-  const cut=periodCutoff(period);
-  const rows=df.filter(r=>new Date(r.Fecha)>=cut);
-  if(rows.length<2) return[];
-  return S.tickers.map(t=>{
-    const vals=rows.map(r=>+r[t]).filter(v=>!isNaN(v)&&v>0);
-    if(vals.length<2) return null;
-    return{ ticker:t, ret:(vals[vals.length-1]-vals[0])/vals[0]*100, tradingDays:vals.length };
-  }).filter(Boolean);
-}
-
-function renderWinnersLosers() {
-  const ccy=document.getElementById("sel-wl-ccy").value;
-  const df=ccy==="usd"?S.data.precios_usd:S.data.precios_bs;
-  if(!df) return;
-  const rets=calcReturns(df,S.wlPeriod);
-  if(!rets.length) return;
-  rets.sort((a,b)=>b.ret-a.ret);
-  const winners=rets.slice(0,5), losers=rets.slice(-5).reverse();
-  const maxAbs=Math.max(...rets.map(r=>Math.abs(r.ret)),1);
-
-  function buildRows(data,isWin) {
-    if(!data.length) return`<tr><td colspan="4" style="color:var(--text-dim);padding:16px 0;font-size:11px">Sin datos suficientes en el período</td></tr>`;
-    const c=isWin?"var(--green)":"var(--red)", cls=isWin?"win-val":"lose-val";
-    return data.map((d,i)=>{
-      const bw=Math.round(Math.abs(d.ret)/maxAbs*80);
-      return`<tr>
-        <td class="rank-n">${i+1}</td>
-        <td class="tkr-name">${d.ticker}</td>
-        <td><div class="bar-wrap">
-          <div class="ret-bar" style="background:${c};width:${bw}px"></div>
-          <span class="ret-val ${cls}">${fmtPct(d.ret)}</span>
-        </div></td>
-        <td class="days-val">${d.tradingDays}d</td>
-      </tr>`;
-    }).join("");
-  }
-
-  document.getElementById("tbody-winners").innerHTML=buildRows(winners,true);
-  document.getElementById("tbody-losers").innerHTML=buildRows(losers,false);
-}
-
-// ── Wire seg controls ──
-function wireSegs(groupId,cb) {
-  document.getElementById(groupId).querySelectorAll(".seg-btn").forEach(btn=>{
-    btn.addEventListener("click",()=>{
-      document.getElementById(groupId).querySelectorAll(".seg-btn").forEach(b=>b.classList.remove("active"));
-      btn.classList.add("active");
-      cb(btn);
-    });
+  const filas = eventos.length ? (eventos.some((e) => e.fila === 1) ? 2 : 1) : 0;
+  const mt = 10 + filas * 22, mb = 26, ph = H - mt - mb;
+  const X = (d) => ml + (d - x0) / (x1 - x0 || 1) * pw;
+  const Y = (v, lado) => { const e = ejes[lado]; const k = lado === 'h' ? 0.3 : 1; return mt + ph - (v - e.lo) / (e.hi - e.lo) * ph * k; };
+  let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.titulo || '')}">`;
+  const ref = ejes.l || ejes.r;
+  const refLado = ejes.l ? 'l' : 'r';
+  if (ref) ref.ticks.forEach((v) => { if (v !== ref.lo) svg += `<line x1="${ml}" x2="${ml + pw}" y1="${Y(v, refLado)}" y2="${Y(v, refLado)}" stroke="#eef1f5"/>`; });
+  const txt = (x, y, s, anchor, color) => `<text x="${x}" y="${y}" font-size="11" fill="${color}" text-anchor="${anchor}" font-family="Noto Sans, sans-serif">${esc(s)}</text>`;
+  if (ejes.l) ejes.l.ticks.forEach((v) => { svg += txt(ml - 8, Y(v, 'l') + 4, (cfg.fmtL || plano)(v, ejes.l.paso), 'end', '#1a3a5c'); });
+  if (ejes.r) ejes.r.ticks.forEach((v) => { svg += txt(ml + pw + 8, Y(v, 'r') + 4, (cfg.fmtR || plano)(v, ejes.r.paso), 'start', '#7d5a12'); });
+  let previa = -Infinity;
+  marcasTiempo(x0, x1).forEach((m) => {
+    const px = X(m.x), w = m.l.length * 6.5;
+    if (px - w / 2 < previa + 12) return;
+    previa = px + w / 2; svg += txt(px, mt + ph + 18, m.l, 'middle', '#5b6b80');
   });
-}
-
-// ── Panel Consultar ──
-function renderPxPanel() {
-  const metric=document.getElementById("px-metric").value;
-  const ccy   =document.getElementById("px-ccy").value;
-  const ticker=document.getElementById("px-ticker").value;
-  const tbody =document.getElementById("px-tbody");
-  const thead =document.getElementById("px-thead-row");
-  const title =document.getElementById("px-panel-title");
-
-  const cLabel=ccy==="usd"?"USD":"Bs";
-  title.textContent=metric==="precio"
-    ?`Precio por acción (${cLabel})`
-    :`Volumen negociado (${cLabel})`;
-
-  let rows;
-  if(metric==="precio") { rows=ccy==="usd"?S.data.precios_usd:S.data.precios_bs; }
-  else                  { rows=ccy==="usd"?S.data.vol_usd    :S.data.vol_bs;     }
-
-  if(!ticker||!rows) {
-    tbody.innerHTML=`<tr><td colspan="4" style="text-align:center;color:rgba(255,255,255,0.25);font-size:11px;padding:12px 0">Sin datos</td></tr>`;
-    return;
-  }
-
-  const valid=rows.filter(r=>r[ticker]!=null&&+r[ticker]>0).sort((a,b)=>a.Fecha<b.Fecha?-1:1);
-  if(!valid.length) {
-    tbody.innerHTML=`<tr><td colspan="4" style="text-align:center;color:rgba(255,255,255,0.25);font-size:11px;padding:12px 0">Sin datos para ${ticker}</td></tr>`;
-    return;
-  }
-
-  const last =valid[valid.length-1];
-  const lastD=new Date(last.Fecha);
-
-  function findBefore(daysBefore) {
-    const target=new Date(lastD);
-    target.setDate(target.getDate()-daysBefore);
-    const ts=target.toISOString().slice(0,10);
-    const before=valid.filter(r=>r.Fecha<=ts);
-    return before.length?before[before.length-1]:null;
-  }
-
-  const r7 =findBefore(7);
-  const r30=findBefore(30);
-
-  const isVol=metric==="volumen";
-  const fmtP=v=>v!=null
-    ?(isVol
-      ?(+v).toLocaleString("es-VE",{maximumFractionDigits:0})
-      :(+v).toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:4}))
-    :null;
-
-  const fmtChg=(now,then)=>{
-    if(!then||!+then[ticker]) return`<span class="px-na">—</span>`;
-    const pct=((+now[ticker]-+then[ticker])/+then[ticker])*100;
-    const cls=pct>=0?"px-chg-pos":"px-chg-neg";
-    const sign=pct>=0?"+":"";
-    return`<span class="${cls}">${sign}${pct.toFixed(1)}%</span>`;
-  };
-
-  thead.innerHTML=`
-    <th>Empresa</th>
-    <th>Último</th>
-    <th>Hace 1 sem.</th>
-    <th>Hace 1 mes</th>`;
-
-  const lastVal=fmtP(last[ticker]);
-  const w7val  =r7 ?fmtP(r7[ticker]) :null;
-  const m1val  =r30?fmtP(r30[ticker]):null;
-  const unitTag=`<span style="font-size:9px;color:rgba(255,255,255,0.3);letter-spacing:0.1em">${cLabel}</span>`;
-
-  // Nombre completo de la empresa
-  const tkrName=S.tkrMap[ticker]||ticker;
-
-  tbody.innerHTML=`<tr>
-    <td>
-      <div style="font-family:var(--head-font);font-size:13px;font-weight:700;color:var(--white);line-height:1.25;letter-spacing:0.03em">${tkrName}</div>
-      <div style="font-family:var(--mono-font);font-size:9px;color:var(--gold);letter-spacing:0.12em;margin-top:3px">${ticker}</div>
-    </td>
-    <td>${lastVal??'<span class="px-na">—</span>'} ${unitTag}</td>
-    <td>${w7val ??'<span class="px-na">—</span>'} ${unitTag}<br><span style="font-size:10px">${fmtChg(last,r7)}</span></td>
-    <td>${m1val ??'<span class="px-na">—</span>'} ${unitTag}<br><span style="font-size:10px">${fmtChg(last,r30)}</span></td>
-  </tr>`;
-}
-
-function initPxPanel() {
-  const btn     =document.getElementById("px-btn");
-  const panel   =document.getElementById("px-panel");
-  const closeBtn=document.getElementById("px-close");
-
-  btn.addEventListener("click",()=>{
-    const open=panel.classList.toggle("open");
-    btn.classList.toggle("open",open);
-    if(open) renderPxPanel();
-  });
-  closeBtn.addEventListener("click",e=>{
-    e.stopPropagation();
-    panel.classList.remove("open");
-    btn.classList.remove("open");
-  });
-  document.addEventListener("click",e=>{
-    if(!document.querySelector(".px-lookup").contains(e.target)){
-      panel.classList.remove("open");
-      btn.classList.remove("open");
+  // barras
+  barras.forEach((s, k) => {
+    const n = s.x.length; const bw = Math.max(1, Math.min(24, pw / Math.max(n, 1) * 0.78));
+    const y0 = Y(Math.max(0, ejes[s.eje].lo), s.eje);
+    for (let i = 0; i < n; i++) if (isFinite(s.y[i])) {
+      const y = Y(s.y[i], s.eje);
+      svg += `<rect data-s="${k}" data-b="${i}" x="${(X(s.x[i]) - bw / 2).toFixed(1)}" y="${Math.min(y, y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5, Math.abs(y0 - y)).toFixed(1)}" fill="${s.color}"/>`;
     }
   });
-  document.getElementById("px-metric").addEventListener("change",renderPxPanel);
-  document.getElementById("px-ticker").addEventListener("change",renderPxPanel);
-  document.getElementById("px-ccy").addEventListener("change",renderPxPanel);
-}
-
-// ── Side nav IntersectionObserver ──
-function initSideNav() {
-  const links=[...document.querySelectorAll(".snav-link")];
-  const sections=["sec-indices","sec-accion","sec-volumen","sec-rendimiento"]
-    .map(id=>document.getElementById(id)).filter(Boolean);
-  if(!sections.length) return;
-
-  const obs=new IntersectionObserver(entries=>{
-    entries.forEach(entry=>{
-      if(entry.isIntersecting){
-        links.forEach(l=>l.classList.remove("active"));
-        const lnk=document.querySelector(`.snav-link[href="#${entry.target.id}"]`);
-        if(lnk) lnk.classList.add("active");
-      }
-    });
-  },{
-    rootMargin:"-58px 0px -55% 0px",
-    threshold:0,
+  svg += `<line x1="${ml}" x2="${ml + pw}" y1="${mt + ph}" y2="${mt + ph}" stroke="#b0bccc"/>`;
+  // eventos
+  eventos.forEach((e) => { svg += `<line x1="${e.px}" x2="${e.px}" y1="${mt}" y2="${mt + ph}" stroke="${COL.ev}" stroke-dasharray="3 3"/>`; });
+  // líneas
+  lineas.forEach((s) => {
+    let d = '', pen = false;
+    for (let i = 0; i < s.x.length; i++) {
+      if (!isFinite(s.y[i])) { pen = false; continue; }
+      d += (pen ? 'L' : 'M') + X(s.x[i]).toFixed(1) + ',' + Y(s.y[i], s.eje).toFixed(1); pen = true;
+    }
+    svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w || 1.6}" ${s.dash ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round"/>`;
   });
+  svg += `<g class="trk" style="display:none"><line class="v" y1="${mt}" y2="${mt + ph}" stroke="#0d1e35" stroke-dasharray="3 3"/>` +
+    lineas.map((s) => `<circle r="4.5" fill="${s.color}" stroke="#fff" stroke-width="2"/>`).join('') + '</g>';
+  svg += `<rect class="hit" x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="transparent"/></svg>`;
+  let html = svg;
+  eventos.forEach((e) => { html += `<div class="evl" style="left:${e.px}px;top:${e.fila * 22}px">${esc(e.txt)} <span>· ${esc(fFecha(e.x))}</span></div>`; });
+  html += '<div class="tags"></div>';
+  host.innerHTML = html;
+  // indicador
+  const todas = [...lineas, ...barras];
+  const fechas = [...new Set(todas.flatMap((s) => Array.from(s.x)))].sort((a, b) => a - b);
+  if (!fechas.length) return;
+  const mapas = todas.map((s) => { const m = new Map(); s.x.forEach((x, i) => m.set(x, i)); return m; });
+  const g = host.querySelector('.trk'), tags = host.querySelector('.tags'), circ = g.querySelectorAll('circle');
+  const rects = host.querySelectorAll('rect[data-b]');
+  const mostrar = (d) => {
+    g.style.display = '';
+    const px = X(d); g.querySelector('.v').setAttribute('x1', px); g.querySelector('.v').setAttribute('x2', px);
+    const etiquetas = [];
+    lineas.forEach((s, k) => {
+      const i = mapas[k].get(d); const v = i == null ? NaN : s.y[i];
+      if (!isFinite(v)) { circ[k].style.display = 'none'; return; }
+      circ[k].style.display = ''; circ[k].setAttribute('cx', px); circ[k].setAttribute('cy', Y(v, s.eje));
+      etiquetas.push({ lado: s.eje, y: Y(v, s.eje), txt: (s.fmt || ((x) => num(x, 2)))(v), color: s.tagColor || s.color });
+    });
+    barras.forEach((s, k) => {
+      const i = mapas[lineas.length + k].get(d); const v = i == null ? NaN : s.y[i];
+      if (s.hi) rects.forEach((r) => { if (+r.dataset.s === k) r.setAttribute('fill', +r.dataset.b === i ? s.hi : s.color); });
+      if (isFinite(v) && s.eje !== 'h') etiquetas.push({ lado: s.eje, y: Y(v, s.eje), txt: (s.fmt || compacto)(v), color: s.tagColor || '#0d1e35' });
+    });
+    // separa etiquetas del mismo lado
+    for (const lado of ['l', 'r']) {
+      const es = etiquetas.filter((e) => e.lado === lado).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < es.length; i++) if (es[i].y - es[i - 1].y < 18) es[i].y = es[i - 1].y + 18;
+    }
+    let h = '';
+    etiquetas.forEach((e) => {
+      const pos = e.lado === 'l' ? `right:${W - ml + 6}px` : `left:${ml + pw + 4}px`;
+      h += `<div class="tag" style="${pos};top:${(e.y - 9).toFixed(1)}px;background:${e.color}">${esc(e.txt)}</div>`;
+    });
+    const tx = Math.max(ml + 34, Math.min(ml + pw - 34, px));
+    h += `<div class="tag" style="left:${tx}px;top:${mt + ph + 5}px;transform:translateX(-50%)">${esc(fFecha(d))}</div>`;
+    tags.innerHTML = h;
+  };
+  const cerca = (px) => {
+    const d = x0 + (px - ml) / pw * (x1 - x0);
+    let lo = 0, hi = fechas.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (fechas[m] < d) lo = m; else hi = m; }
+    return Math.abs(fechas[lo] - d) <= Math.abs(fechas[hi] - d) ? fechas[lo] : fechas[hi];
+  };
+  const hit = host.querySelector('.hit');
+  const mover = (ev) => { const r = host.getBoundingClientRect(); mostrar(cerca(ev.clientX - r.left)); };
+  hit.addEventListener('pointermove', mover);
+  hit.addEventListener('pointerdown', mover);
+  hit.addEventListener('pointerleave', () => mostrar(fechas[fechas.length - 1]));
+  mostrar(fechas[fechas.length - 1]);
+}
+function recorte(s, x0, x1) {
+  const x = [], y = [];
+  for (let i = 0; i < s.x.length; i++) if (s.x[i] >= x0 && s.x[i] <= x1) { x.push(s.x[i]); y.push(s.y[i]); }
+  return { ...s, x, y };
+}
+const desdeRango = (r, fin, ini) => r === '1M' ? mesAnt(fin, 1) : r === '3M' ? mesAnt(fin, 3) : r === '6M' ? mesAnt(fin, 6) : r === '1A' ? mesAnt(fin, 12) : r === '5A' ? mesAnt(fin, 60) : r === 'YTD' ? Date.UTC(new Date(fin * DIA).getUTCFullYear() - 1, 11, 31) / DIA : ini;
 
-  sections.forEach(s=>obs.observe(s));
+// ---------------------------------------------------------------- piezas
+const seg = (act, ops, on, extra = '') => `<span class="seg ${extra}">` + ops.map((o) => {
+  const [v, l] = Array.isArray(o) ? o : [o, t(o)];
+  const activo = Array.isArray(on) ? on.includes(v) : on === v;
+  return `<button type="button" data-a="${act}" data-v="${esc(v)}" class="${activo ? 'on' : ''}" aria-pressed="${activo}">${esc(l)}</button>`;
+}).join('') + '</span>';
+const rangos = (act, on, ops = ['1M', '3M', '6M', '1A', 'TODO']) => seg(act, ops.map((r) => [r, t('r' + r)]), on);
+const tarjeta = (titulo, ctl, cuerpo, cls = '') => `<section class="card ${cls}"><div class="ch"><h2>${esc(titulo)}</h2><div class="ctl">${ctl}</div></div>${cuerpo}</section>`;
+const kpis = (lista) => `<div class="kpis"><div class="wrap">` + lista.map((k) => `<div class="kpi"><div class="n">${esc(k.n)}</div><div class="v">${esc(k.v)}</div><div class="c" style="${k.cc ? 'color:' + k.cc : ''}">${esc(k.c || '')}</div></div>`).join('') + '</div></div>';
+const colorVar = (v) => !isFinite(v) || v === 0 ? '#9fb0c6' : v > 0 ? '#4caf82' : '#e07a7a';
+const leyenda = (items) => '<div class="legend">' + items.map((i) => `<span><i class="${i.k || ''}" style="${i.k === 'b' ? 'background:' : 'border-color:'}${i.c}"></i>${esc(i.l)}</span>`).join('') + '</div>';
+
+// ---------------------------------------------------------------- página
+function marco(contenido, k, fuente) {
+  const p = S.page;
+  return `<div class="top"><header class="wrap">
+<nav aria-label="Secciones"><a href="#mercado" class="${p === 'mercado' ? 'on' : ''}">${t('nav_m')}</a><a href="#macro" class="${p === 'macro' ? 'on' : ''}">${t('nav_x')}</a></nav>
+<div class="hr"><div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-a="lang" data-v="es" class="${S.lang === 'es' ? 'on' : ''}">ES</button><button type="button" data-a="lang" data-v="en" class="${S.lang === 'en' ? 'on' : ''}">EN</button></div>
+<a href="#exportar" class="btn-exp">${t('exportar')} <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v8m0 0l-3.5-3.5M8 10l3.5-3.5M2.5 13.5h11"/></svg></a></div>
+</header>${k || ''}</div>
+<main class="wrap">${contenido}</main>
+<footer><div class="wrap"><span>CARLOS LEÓN SEVILLA</span><span>${t('fuente')}: ${fuente}</span></div></footer>`;
 }
 
-// ── Init ──
-async function init() {
-  // Carga TKR.csv (separador ;) y los CSVs de datos en paralelo
-  const dataKeys=Object.keys(URLS);
-  const [tkrResult,...dataResults]=await Promise.allSettled([
-    loadCSVSep(TKR_URL,";"),
-    ...dataKeys.map(k=>loadCSV(URLS[k])),
-  ]);
-
-  // Construir mapa ticker → nombre
-  if(tkrResult.status==="fulfilled") {
-    tkrResult.value.forEach(r=>{
-      const t=(r.Ticker||"").trim();
-      const n=(r.Nombre||"").trim();
-      if(t) S.tkrMap[t]=n||t;
-    });
+async function render() {
+  document.documentElement.lang = S.lang;
+  const app = document.getElementById('app');
+  const grupos = S.page === 'mercado' ? GRUPO_BVC : S.page === 'macro' ? GRUPO_BCV : [...GRUPO_BVC, ...GRUPO_BCV];
+  if (grupos.some((g) => !S.d[g])) {
+    app.innerHTML = marco(`<div class="msg">${t('cargando')}</div>`, '', '');
+    try { await cargar(grupos); } catch (e) { console.error(e); app.innerHTML = marco(`<div class="msg">${t('error')}</div>`, '', ''); return; }
   }
-
-  // Cargar datos
-  dataResults.forEach((r,i)=>{ if(r.status==="fulfilled") S.data[dataKeys[i]]=r.value; });
-
-  // Tickers válidos (con datos reales)
-  S.tickers=validTickers(S.data.precios_usd);
-
-  // Poblar dropdowns con nombre completo + ticker
-  const sel  =document.getElementById("sel-ticker");
-  const pxSel=document.getElementById("px-ticker");
-  S.tickers.forEach(t=>{
-    const label=S.tkrMap[t]?S.tkrMap[t]+"  ("+t+")":t;
-    const o1=document.createElement("option"); o1.value=t; o1.textContent=label; sel.appendChild(o1);
-    const o2=document.createElement("option"); o2.value=t; o2.textContent=label; pxSel.appendChild(o2);
-  });
-
-  // Render inicial
-  renderTape();
-  renderIndices();
-  renderTicker();
-  renderVolTotal();
-  renderWinnersLosers();
-  initPxPanel();
-  initSideNav();
-
-  // Controles de índices
-  wireSegs("idx-tabs",btn=>{ S.idxCol=btn.dataset.col; document.getElementById("idx-card-title").textContent=btn.dataset.label; renderIndices(); });
-  wireSegs("idx-range",btn=>{ S.idxDays=+btn.dataset.days; renderIndices(); });
-
-  // Controles de acción
-  wireSegs("tkr-range",btn=>{ S.tkrDays=+btn.dataset.days; renderTicker(); });
-  document.getElementById("sel-ticker").addEventListener("change",renderTicker);
-  document.getElementById("sel-dtype").addEventListener("change",renderTicker);
-
-  // Controles de volumen total
-  wireSegs("vol-ccy",btn=>{ S.volCcy=btn.dataset.ccy; renderVolTotal(); });
-  wireSegs("vol-range",btn=>{ S.volDays=+btn.dataset.days; renderVolTotal(); });
-
-  // Controles de rendimiento
-  wireSegs("wl-period",btn=>{ S.wlPeriod=btn.dataset.period; renderWinnersLosers(); });
-  document.getElementById("sel-wl-ccy").addEventListener("change",renderWinnersLosers);
+  if (S.page === 'mercado') renderMercado(app);
+  else if (S.page === 'macro') renderMacro(app);
+  else renderExportar(app);
 }
 
-init();
+// ================================================================ MERCADO
+function tickers() {
+  const p = S.d.precios_bs;
+  return p.nombres.filter((c) => !['TC', ...INDICES].includes(c) && ultimo(p.cols[c]) >= 0);
+}
+function sumaFilas(tab) {
+  const n = tab.fechas.length, out = new Float64Array(n);
+  for (const c of tab.nombres) { const col = tab.cols[c]; for (let i = 0; i < n; i++) if (isFinite(col[i])) out[i] += col[i]; }
+  return out;
+}
+function masNegociadas(k) {
+  const v = S.d.volumen_usd, fin = v.dias[v.dias.length - 1], ini = mesAnt(fin, 3);
+  const tot = {}; tickers().forEach((tk) => { const c = v.cols[tk]; let s = 0; if (c) for (let i = 0; i < v.dias.length; i++) if (v.dias[i] > ini && isFinite(c[i])) s += c[i]; tot[tk] = s; });
+  return Object.keys(tot).sort((a, b) => tot[b] - tot[a]).slice(0, k);
+}
+function renderMercado(app) {
+  const p = S.d.precios_bs, n = p.fechas.length, ult = n - 1;
+  if (!S.acc.tk) S.acc.tk = masNegociadas(1)[0];
+  if (!S.pv.sel) S.pv.sel = masNegociadas(6).sort();
+  const varDia = (c) => { const col = p.cols[c]; const i = ultimo(col); const j = hasta(p.dias, col, p.dias[i] - 1); return { v: col[i], c: col[i] / col[j] - 1 }; };
+  const montoUsd = sumaFilas(S.d.volumen_usd);
+  const k = INDICES.map((c) => { const r = varDia(c); return { n: t(c), v: num(r.v, 2), c: pct(r.c * 100), cc: colorVar(r.c) }; });
+  const fx = varDia('TC');
+  k.push({ n: t('bsusd'), v: num(fx.v, 2), c: pct(fx.c * 100), cc: '#9fb0c6' });
+  k.push({ n: t('monto_usd'), v: num(montoUsd[montoUsd.length - 1], 0), c: t('ult_sesion_m') });
+  k.push({ n: t('ult_sesion'), v: fFecha(p.fechas[ult]), c: '' });
+  app.innerHTML = marco(
+    '<div id="m-idx"></div><div id="m-acc"></div><div class="g2b"><div id="m-monto" class="card-slot"></div><div id="m-rend"></div></div><div id="m-pv"></div><div id="m-ev"></div>',
+    kpis(k), 'BVC');
+  ['idx', 'acc', 'monto', 'rend', 'pv', 'ev'].forEach((s) => SECC[s]());
+}
+const SECC = {
+  idx() {
+    const p = S.d.precios_bs, s = S.idx, fin = p.dias[p.dias.length - 1];
+    const ctl = seg('idx', INDICES, s.sel, 'multi') + rangos('idx-r', s.r) +
+      `<label class="chk fx"><input type="checkbox" data-a="idx-fx" ${s.fx ? 'checked' : ''}>${t('tc')}</label>`;
+    const ley = s.sel.map((c) => ({ c: COL[c], l: t(c + '_l') }));
+    if (s.fx) ley.push({ c: COL.fx, l: t('tc_l'), k: 'd' });
+    document.getElementById('m-idx').outerHTML = `<div id="m-idx">${tarjeta(t('indices'), ctl, `<div class="body"><div class="plot" id="g-idx"></div>${leyenda(ley)}</div>`)}</div>`;
+    const lineas = s.sel.map((c) => ({ x: p.dias, y: p.cols[c], color: COL[c], w: c === 'IBC' ? 1.8 : 1.6, eje: 'l', fmt: (v) => num(v, 2) }));
+    if (s.fx) lineas.unshift({ x: p.dias, y: p.cols.TC, color: COL.fx, tagColor: COL.usd, dash: true, eje: 'r', fmt: (v) => num(v, 2) });
+    grafico(document.getElementById('g-idx'), { x0: desdeRango(s.r, fin, p.dias[0]), x1: fin, lineas, titulo: t('indices') });
+  },
+  acc() {
+    const s = S.acc, bs = S.d.precios_bs, cur = s.m === 'BS' ? 'BS' : 'USD';
+    const pr = cur === 'BS' ? bs : S.d.precios_usd, vo = cur === 'BS' ? S.d.volumen_bs : S.d.volumen_usd;
+    const fin = bs.dias[bs.dias.length - 1];
+    const opts = tickers().sort().map((tk) => `<option value="${tk}" ${tk === s.tk ? 'selected' : ''}>${tk} · ${esc(S.d.tkr[tk] || '')}</option>`).join('');
+    const ctl = `<label><span style="position:absolute;left:-9999px">${t('accion')}</span><select data-a="acc-tk">${opts}</select></label>` +
+      seg('acc-m', [['USD', 'USD'], ['BS', 'BS'], ['CO', t('cant_ops')]], s.m) + rangos('acc-r', s.r) +
+      (s.m !== 'CO' ? `<label class="chk"><input type="checkbox" data-a="acc-fx" ${s.fx ? 'checked' : ''}>${t('tc')}</label>` : '') +
+      `<label class="chk ev"><input type="checkbox" data-a="acc-ev" ${s.ev ? 'checked' : ''}>${t('eventos')}</label>`;
+    let lineas, barras, ley;
+    if (s.m === 'CO') {
+      const op = S.d.operaciones, ca = S.d.cantidades;
+      lineas = [{ x: op.dias, y: op.cols[s.tk] || [], color: '#0d1e35', w: 1.8, eje: 'l', fmt: (v) => num(v, 0) }];
+      barras = [{ x: ca.dias, y: ca.cols[s.tk] || [], color: COL.vol, hi: COL.hi, eje: 'r', tagColor: COL.usd }];
+      ley = [{ c: '#0d1e35', l: t('operaciones') }, { c: COL.vol, l: t('cantidad'), k: 'b' }];
+    } else {
+      lineas = [{ x: pr.dias, y: pr.cols[s.tk] || [], color: '#0d1e35', w: 1.8, eje: 'l', fmt: (v) => num(v, precioDec(v, cur)) }];
+      barras = [{ x: vo.dias, y: vo.cols[s.tk] || [], color: COL.vol, hi: COL.hi, eje: s.fx ? 'h' : 'r', tagColor: COL.usd }];
+      ley = [{ c: '#0d1e35', l: t('precio') }, { c: COL.vol, l: t('volumen') + ' ' + cur, k: 'b' }];
+      if (s.fx) { lineas.push({ x: bs.dias, y: bs.cols.TC, color: COL.fx, tagColor: COL.usd, dash: true, eje: 'r', fmt: (v) => num(v, 2) }); ley.push({ c: COL.fx, l: t('tc_l'), k: 'd' }); }
+    }
+    const eventos = s.ev ? S.d.eventos.filter((e) => e.Ticker === s.tk && e.Fecha_ex).map((e) => ({
+      x: aDia(e.Fecha_ex), txt: tipoEv(e.Tipo_evento).toUpperCase() + (isFinite(+e.Factor_precio) && e.Factor_precio !== '' ? ' ×' + num(+e.Factor_precio, 2) : '')
+    })) : [];
+    if (eventos.length) ley.push({ c: COL.ev, l: t('evento_l'), k: 'e' });
+    document.getElementById('m-acc').outerHTML = `<div id="m-acc">${tarjeta(t('accion'), ctl, `<div class="body"><div class="plot" id="g-acc" style="height:340px"></div>${leyenda(ley)}</div>`)}</div>`;
+    grafico(document.getElementById('g-acc'), { x0: desdeRango(s.r, fin, bs.dias[0]), x1: fin, lineas, barras, eventos, cero: { l: s.m === 'CO', r: true, h: true }, fmtR: s.fx && s.m !== 'CO' ? plano : compacto, titulo: s.tk });
+  },
+  monto() {
+    const s = S.monto, v = s.c === 'BS' ? S.d.volumen_bs : S.d.volumen_usd, fin = v.dias[v.dias.length - 1];
+    const ctl = seg('monto-c', [['USD', 'USD'], ['BS', 'BS']], s.c) + rangos('monto-r', s.r, ['1M', '3M', '6M', '1A']);
+    const slot = document.getElementById('m-monto');
+    slot.outerHTML = `<div id="m-monto" style="display:flex">${tarjeta(t('monto'), ctl, '<div class="body"><div class="plot fill" id="g-monto"></div></div>', '')}</div>`;
+    document.querySelector('#m-monto>.card').style.flex = '1';
+    grafico(document.getElementById('g-monto'), { x0: desdeRango(s.r, fin, v.dias[0]), x1: fin, barras: [{ x: v.dias, y: sumaFilas(v), color: COL.monto, hi: COL.hi, eje: 'l' }], fmtL: compacto, titulo: t('monto') });
+  },
+  rend() {
+    const s = S.rend, pr = s.c === 'BS' ? S.d.precios_bs : S.d.precios_usd, fin = pr.dias[pr.dias.length - 1];
+    const base = s.p === 'SEM' ? fin - 7 : s.p === 'MES' ? mesAnt(fin, 1) : s.p === 'YTD' ? desdeRango('YTD', fin) : mesAnt(fin, 12);
+    const r = [];
+    tickers().forEach((tk) => {
+      const c = pr.cols[tk]; if (!c) return; const i = ultimo(c), j = hasta(pr.dias, c, base);
+      if (i < 0 || j < 0 || pr.dias[i] <= base || !(c[i] > 0 && c[j] > 0)) return;
+      const v = c[i] / c[j] - 1; if (isFinite(v)) r.push({ tk, v });
+    });
+    r.sort((a, b) => b.v - a.v);
+    const fila = (o, cls) => `<div class="row"><span><span class="tk">${o.tk}</span> <span class="dim sm">${esc(S.d.tkr[o.tk] || '')}</span></span><span class="${cls}">${pct(o.v * 100, 1)}</span></div>`;
+    const al = r.filter((o) => o.v > 0).slice(0, 5), ba = r.filter((o) => o.v < 0).sort((a, b) => a.v - b.v).slice(0, 5);
+    const ctl = `<span class="seg">` + ['SEM', 'MES', 'YTD', 'ANO'].map((p) => `<button type="button" data-a="rend-p" data-v="${p}" class="${s.p === p ? 'on' : ''}">${t(p)}</button>`).join('') +
+      ['USD', 'BS'].map((c, i) => `<button type="button" data-a="rend-c" data-v="${c}" class="${s.c === c ? 'on' : ''} ${i === 0 ? 'sep' : ''}">${c}</button>`).join('') + '</span>';
+    const cuerpo = `<div class="list"><h3 class="up">${t('alzas')}</h3><div>${al.map((o) => fila(o, 'up')).join('') || `<div class="row dim">${t('sin_datos')}</div>`}</div>` +
+      `<h3 class="dn" style="margin-top:12px">${t('bajas')}</h3><div>${ba.map((o) => fila(o, 'dn')).join('') || `<div class="row dim">${t('sin_datos')}</div>`}</div></div>`;
+    document.getElementById('m-rend').outerHTML = `<div id="m-rend">${tarjeta(t('rend'), ctl, cuerpo)}</div>`;
+  },
+  pv() {
+    const s = S.pv, cur = s.c, bs = S.d.precios_bs;
+    const tab = s.m === 'PRECIO' ? (cur === 'BS' ? bs : S.d.precios_usd) : (cur === 'BS' ? S.d.volumen_bs : S.d.volumen_usd);
+    const fin = bs.dias[bs.dias.length - 1];
+    const cortes = [fin - 7, mesAnt(fin, 1), desdeRango('YTD', fin), mesAnt(fin, 12)];
+    const cab = s.m === 'PRECIO' ? ['p_ult', 'p_sem', 'p_mes', 'p_ytd', 'p_ano'] : ['v_ult', 'v_sem', 'v_mes', 'v_ytd', 'v_ano'];
+    const filas = s.sel.map((tk) => {
+      const c = tab.cols[tk]; if (!c) return null;
+      let vals;
+      if (s.m === 'PRECIO') {
+        const i = ultimo(c); vals = [c[i], ...cortes.map((d) => { const j = hasta(tab.dias, c, d); return j < 0 ? NaN : c[j]; })];
+        vals = vals.map((v) => num(v, isFinite(v) ? precioDec(v, cur) : 0));
+      } else {
+        const i = tab.dias.length - 1;
+        const suma = (d) => { let x = 0; for (let k = 0; k < tab.dias.length; k++) if (tab.dias[k] > d && isFinite(c[k])) x += c[k]; return x; };
+        vals = [c[i], ...cortes.map(suma)].map((v) => num(v, 0));
+      }
+      return `<tr><td><span class="tk">${tk}</span> <span class="dim sm">${esc(S.d.tkr[tk] || '')}</span></td><td>${vals[0]}</td><td class="dim">${vals[1]}</td><td class="dim hm">${vals[2]}</td><td class="dim">${vals[3]}</td><td class="dim hm">${vals[4]}</td></tr>`;
+    }).filter(Boolean).join('');
+    const dlg = s.open ? `<div class="dlg" role="dialog" aria-label="${t('elegir')}">` + tickers().sort().map((tk) =>
+      `<label><input type="checkbox" data-a="pv-tk" value="${tk}" ${s.sel.includes(tk) ? 'checked' : ''}><span class="tk">${tk}</span> <span class="dim sm">${esc(S.d.tkr[tk] || '')}</span></label>`).join('') + '</div>' : '';
+    const ctl = seg('pv-m', ['PRECIO', 'VOLUMEN'], s.m) + seg('pv-c', [['USD', 'USD'], ['BS', 'BS']], s.c) +
+      `<span class="pop"><button type="button" data-a="pv-open" aria-haspopup="true" aria-expanded="${s.open}">${t('acciones')} · ${s.sel.length}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>${dlg}</span>`;
+    const tabla = `<div style="overflow-x:auto"><table><thead><tr><th>${t('th_accion')}</th>${cab.map((c, i) => `<th class="${i === 2 || i === 4 ? 'hm' : ''}">${t(c)}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table></div>`;
+    document.getElementById('m-pv').outerHTML = `<div id="m-pv">${tarjeta(t('pv'), ctl, tabla)}</div>`;
+  },
+  ev() {
+    const s = S.ev;
+    const cat = (tp) => /contrasplit|valor nominal|split/i.test(tp) ? 'SPLITS' : /^dividendo/i.test(tp) ? 'DIVID' : /suscrip|aumento|oferta/i.test(tp) ? 'EMIS' : 'OTRO';
+    const lista = S.d.eventos.filter((e) => s.f === 'TODOS' || cat(e.Tipo_evento) === s.f).sort((a, b) => (b.Fecha_ex || '9').localeCompare(a.Fecha_ex || '9'));
+    const vis = s.all ? lista : lista.slice(0, 8);
+    const filas = vis.map((e) => `<tr><td class="l" style="white-space:nowrap">${e.Fecha_ex ? fFecha(e.Fecha_ex) : '–'}</td><td class="l tk">${esc(e.Ticker)}</td><td class="l" style="white-space:nowrap"><span class="evsw"></span>${esc(tipoEv(e.Tipo_evento))}</td><td class="l" style="color:#3a5070;min-width:240px">${esc(e.Descripcion)}</td><td>${e.Factor_precio !== '' && isFinite(+e.Factor_precio) ? num(+e.Factor_precio, 4) : '–'}</td><td>${e.Fuente ? `<a href="${esc(e.Fuente)}" target="_blank" rel="noopener">BVC ↗</a>` : ''}</td></tr>`).join('');
+    const ctl = seg('ev-f', ['TODOS', 'SPLITS', 'DIVID', 'EMIS'], s.f);
+    const mas = lista.length > 8 ? `<button type="button" class="more" data-a="ev-all">${s.all ? t('ver_menos') : t('ver_todos') + ' (' + lista.length + ')'}</button>` : '';
+    document.getElementById('m-ev').outerHTML = `<div id="m-ev">${tarjeta(t('ev_t'), ctl, `<div style="overflow-x:auto"><table><thead><tr><th class="l">${t('fecha_ex')}</th><th class="l">${t('th_accion')}</th><th class="l">${t('evento')}</th><th class="l">${t('detalle')}</th><th>${t('factor')}</th><th>${t('fuente_c')}</th></tr></thead><tbody>${filas}</tbody></table></div>${mas}`)}</div>`;
+  }
+};
+const tipoEv = (tp) => S.lang === 'en' ? (TIPOS_EN[tp] || tp) : tp;
+
+// ================================================================ MACRO
+const G0 = aDia('2023-01-01');
+function serieBcv(tab, c) {
+  const x = [], y = []; const col = tab.cols[c]; if (!col) return { x, y };
+  for (let i = 0; i < tab.dias.length; i++) if (isFinite(col[i])) { x.push(tab.dias[i]); y.push(col[i]); }
+  return { x, y };
+}
+function valorEn(serie, d) { // último valor publicado en o antes del día d
+  let lo = 0, hi = serie.x.length - 1, k = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (serie.x[m] <= d) { k = m; lo = m + 1; } else hi = m - 1; }
+  return k < 0 ? NaN : serie.y[k];
+}
+function inpcMedidas() {
+  const idx = serieBcv(S.d.mensual, 'inpc_general_nacional_indice'), vm = serieBcv(S.d.mensual, 'inpc_general_nacional_var_mensual');
+  const porMes = new Map(idx.x.map((d, i) => [aIso(d).slice(0, 7), idx.y[i]]));
+  const out = idx.x.map((d, i) => {
+    const iso = aIso(d), y = +iso.slice(0, 4), m = +iso.slice(5, 7);
+    const dic = porMes.get((y - 1) + '-12'), ant = porMes.get((y - 1) + '-' + String(m).padStart(2, '0'));
+    return { d, mes: iso.slice(0, 7), VMEN: valorEn(vm, d), VACU: dic ? (idx.y[i] / dic - 1) * 100 : NaN, VINT: ant ? (idx.y[i] / ant - 1) * 100 : NaN };
+  });
+  return out;
+}
+function renderMacro(app) {
+  const di = S.d.diaria, se = S.d.semanal;
+  const usd = serieBcv(di, 'tc_usd_venta'), eur = serieBcv(di, 'tc_eur_venta'), ri = serieBcv(di, 'ri_total');
+  const m2 = serieBcv(se, 'liq_liquidez_m2'), bm = serieBcv(se, 'base_monetaria');
+  const inpc = inpcMedidas(), ui = inpc[inpc.length - 1];
+  const L = (s) => s.x.length - 1;
+  const mesTxt = (iso) => t('meses')[+iso.slice(5, 7) - 1] + '-' + iso.slice(0, 4);
+  const k = [
+    { n: t('bsusd'), v: num(usd.y[L(usd)], 2), c: t('venta') + ' · ' + fFecha(usd.x[L(usd)]) },
+    { n: t('bseur'), v: num(eur.y[L(eur)], 2), c: t('venta') + ' · ' + fFecha(eur.x[L(eur)]) },
+    { n: t('inpc'), v: pct(ui.VMEN, 1).replace('+', ''), c: t('mensual_m') + ' · ' + mesTxt(ui.mes) },
+    { n: t('liq_k'), v: num(m2.y[L(m2)] / 1e6, 0), c: t('mm_bs') + ' · ' + fFecha(m2.x[L(m2)]) },
+    { n: t('base_k'), v: num(bm.y[L(bm)] / 1e6, 0), c: t('mm_bs') + ' · ' + fFecha(bm.x[L(bm)]) },
+    { n: t('res_k'), v: num(ri.y[L(ri)], 0), c: t('mm_usd') + ' · ' + fFecha(ri.x[L(ri)]) }
+  ];
+  app.innerHTML = marco('<div class="g2"><div id="x-tc"></div><div id="x-inpc"></div></div><div class="g2"><div id="x-liq"></div><div id="x-ban"></div></div>', kpis(k), 'BCV');
+  MACRO.tc(usd, eur); MACRO.inpc(inpc); MACRO.liq(m2, bm, usd); MACRO.ban();
+}
+const slot = (id, html) => { document.getElementById(id).outerHTML = `<div id="${id}" style="display:flex">${html}</div>`; document.querySelector('#' + id + '>.card').style.flex = '1'; };
+const MACRO = {
+  tc(usd, eur) {
+    usd = usd || serieBcv(S.d.diaria, 'tc_usd_venta'); eur = eur || serieBcv(S.d.diaria, 'tc_eur_venta');
+    const v = S.tcm.v, fin = Math.max(usd.x[usd.x.length - 1], eur.x[eur.x.length - 1]);
+    const lineas = [], ley = [];
+    if (v !== 'USD') { lineas.push({ ...eur, color: COL.eur, eje: 'l', fmt: (x) => num(x, 2) }); }
+    if (v !== 'EUR') { lineas.push({ ...usd, color: COL.usd, eje: 'l', fmt: (x) => num(x, 2) }); }
+    if (v !== 'EUR') ley.push(`<span><i style="border-color:${COL.usd}"></i>USD <b style="font-weight:400;font-size:16px;color:#0d1e35">${num(usd.y[usd.y.length - 1], 2)}</b></span>`);
+    if (v !== 'USD') ley.push(`<span><i style="border-color:${COL.eur}"></i>EUR <b style="font-weight:400;font-size:16px;color:#0d1e35">${num(eur.y[eur.y.length - 1], 2)}</b></span>`);
+    const cab = `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap" class="note"><span>${t('bs_unidad')}</span><span class="legend" style="margin:0">${ley.join('')}</span></div>`;
+    slot('x-tc', tarjeta(t('tc_of'), seg('tc-v', [['USD', 'USD'], ['EUR', 'EUR'], ['AMBOS', t('AMBOS')]], v), `<div class="body">${cab}<div class="plot" id="g-tc" style="height:250px;margin-top:10px"></div></div>`));
+    grafico(document.getElementById('g-tc'), { x0: G0, x1: fin, lineas, titulo: t('tc_of') });
+  },
+  inpc(med) {
+    med = med || inpcMedidas();
+    const v = S.inpc.v, u = med[med.length - 1], ult = med.slice(-24);
+    const vals = ult.map((o) => o[v]), mx = Math.max(0, ...vals.filter(isFinite)), mn = Math.min(0, ...vals.filter(isFinite)), rango = mx - mn || 1;
+    const M = t('meses'), etq = (o) => M[+o.mes.slice(5) - 1] + ' ' + o.mes.slice(2, 4);
+    const barras = ult.map((o, i) => { const x = o[v]; const h = isFinite(x) ? Math.abs(x) / rango * 100 : 0; const bottom = isFinite(x) && x < 0 ? (-mn + x) / rango * 100 : -mn / rango * 100;
+      return `<div class="${i === ult.length - 1 ? 'last' : ''}" style="height:${h.toFixed(2)}%;margin-bottom:${bottom.toFixed(2)}%" title="${etq(o)}: ${pct(x, 1).replace('+', '')}"><span class="tag btag">${etq(o)} · ${pct(x, 1).replace('+', '')}</span></div>`; }).join('');
+    const marcas = [0, 6, 12, 18, ult.length - 1].map((i) => `<span>${etq(ult[i])}</span>`).join('');
+    const figs = `<div class="figs"><div>${t('f_men')}<b>${pct(u.VMEN, 1).replace('+', '')}</b></div><div>${t('f_acu')} ${u.mes.slice(0, 4)}<b>${pct(u.VACU, 1).replace('+', '')}</b></div><div>${t('f_int')}<b>${pct(u.VINT, 1).replace('+', '')}</b></div></div>`;
+    slot('x-inpc', tarjeta(t('inpc'), seg('inpc-v', ['VMEN', 'VACU', 'VINT'], v), `<div class="body">${figs}<div class="bars"><div class="in">${barras}</div><div class="ax">${marcas}</div></div></div>`));
+  },
+  liq(m2, bm, usd) {
+    m2 = m2 || serieBcv(S.d.semanal, 'liq_liquidez_m2'); bm = bm || serieBcv(S.d.semanal, 'base_monetaria'); usd = usd || serieBcv(S.d.diaria, 'tc_usd_venta');
+    const s = S.liq;
+    const conv = (sr) => ({ x: sr.x, y: sr.y.map((v, i) => s.c === 'USD' ? v / valorEn(usd, sr.x[i]) / 1e6 : v / 1e12) });
+    const varia = (sr) => ({ x: sr.x, y: sr.y.map((v, i) => { const a = valorEn(sr, sr.x[i] - 364); const d0 = sr.x[i] - 364; let k = -1; for (let j = i; j >= 0; j--) if (sr.x[j] <= d0) { k = j; break; } return k >= 0 && d0 - sr.x[k] <= 7 ? (v / sr.y[k] - 1) * 100 : NaN; }) });
+    let a = conv(m2), b = conv(bm);
+    if (s.m === 'VAR') { a = varia(a); b = varia(b); }
+    const unidad = s.m === 'VAR' ? t('u_var') : s.c === 'USD' ? t('u_musd') : t('u_bill');
+    const fmt = s.m === 'VAR' ? (v) => pct(v, 1) : s.c === 'USD' ? (v) => num(v, 0) : (v) => num(v, 3);
+    const fin = m2.x[m2.x.length - 1];
+    const ctl = seg('liq-c', [['BS', 'BS'], ['USD', 'USD']], s.c) + seg('liq-m', [['NIVEL', t('NIVEL')], ['VAR', t('VAR')]], s.m);
+    slot('x-liq', tarjeta(t('liq_t'), ctl, `<div class="body"><div class="note">${unidad}</div><div class="plot" id="g-liq" style="height:250px;margin-top:10px"></div>${leyenda([{ c: '#0d1e35', l: t('liq_l') }, { c: COL.usd, l: t('base_l'), k: 'd' }])}</div>`));
+    grafico(document.getElementById('g-liq'), { x0: G0, x1: fin, lineas: [{ ...b, color: COL.usd, dash: true, eje: 'l', fmt }, { ...a, color: '#0d1e35', w: 1.8, eje: 'l', fmt }], cero: { l: s.m !== 'VAR' }, fmtL: s.m === 'VAR' ? (v) => num(v, 0) : (v, p) => num(v, decPaso(p)), titulo: t('liq_t') });
+  },
+  ban() {
+    const b = S.d.bancos; const f = b.length ? b[0].fecha : '';
+    const filas = b.slice().sort((x, y) => (x.banco === 'otras_instituciones') - (y.banco === 'otras_instituciones') || bancoNombre(x.banco).localeCompare(bancoNombre(y.banco)))
+      .map((o) => `<tr><td>${esc(bancoNombre(o.banco))}</td><td>${num(+o.compra || NaN, 2)}</td><td>${num(+o.venta || NaN, 2)}</td></tr>`).join('');
+    slot('x-ban', tarjeta(t('bancos'), `<span class="dim">Bs/USD · ${f ? fFecha(f) : ''}</span>`, `<table style="flex:1"><thead><tr><th>${t('banco')}</th><th>${t('compra')}</th><th>${t('venta_c')}</th></tr></thead><tbody>${filas}</tbody></table>`));
+  }
+};
+
+// ================================================================ EXPORTAR
+const FLUJOS = new Set(['monto_bs', 'monto_usd', 'cantidad', 'operaciones', 'interbancario_1d_monto']);
+const BCV_GRUPOS = [
+  ['g_cam', 'diaria', ['tc_usd_venta', 'tc_eur_venta', 'tc_usd_historico_venta']],
+  ['g_pre', 'mensual', ['inpc_general_nacional_indice', 'inpc_general_nacional_var_mensual']],
+  ['g_mon', null, [['semanal', 'liq_liquidez_m2'], ['semanal', 'liq_dinero_m1'], ['semanal', 'base_monetaria'], ['diaria', 'ri_total'], ['diaria', 'reservas_excedentes_monto']]],
+  ['g_tas', null, [['diaria', 'interbancario_1d_tasa_prom'], ['diaria', 'interbancario_1d_monto'], ['mensual', 'tasa_activa'], ['mensual', 'tasa_pasiva_ahorro'], ['mensual', 'tasa_pasiva_plazo_90d']]]
+];
+const TIPOS_BVC = [['precio_bs', 'precios_bs'], ['precio_usd', 'precios_usd'], ['monto_bs', 'volumen_bs'], ['monto_usd', 'volumen_usd'], ['cantidad', 'cantidades'], ['operaciones', 'operaciones']];
+function catalogo() {
+  const g = [];
+  const bvc = [
+    { id: 'IBC', col: 'IBC', l: 'IBC', tab: 'precios_bs', f: 'diaria' },
+    { id: 'IF', col: 'IF', l: t('if_s'), tab: 'precios_bs', f: 'diaria' },
+    { id: 'II', col: 'II', l: t('ii_s'), tab: 'precios_bs', f: 'diaria' },
+    { id: 'TC_BVC', col: 'TC', l: t('tc_bvc'), tab: 'precios_bs', f: 'diaria' }
+  ];
+  tickers().sort().forEach((tk) => TIPOS_BVC.forEach(([tipo, tab]) => {
+    if (S.d[tab].cols[tk]) bvc.push({ id: tk + '|' + tipo, col: tk, l: tk + ' · ' + t(tipo === 'monto_usd' ? 'monto_usd_s' : tipo === 'cantidad' ? 'cantidad_s' : tipo === 'operaciones' ? 'operaciones_s' : tipo), tab, f: 'diaria', flujo: FLUJOS.has(tipo), nombre: tk + '_' + tipo });
+  }));
+  g.push({ n: t('g_bvc'), s: bvc });
+  BCV_GRUPOS.forEach(([n, tab, ids]) => g.push({ n: t(n), s: ids.map((x) => { const [tb, id] = Array.isArray(x) ? x : [tab, x]; return { id, col: id, l: t('s_' + id), tab: tb, f: tb === 'bancos' ? 'diaria' : tb, flujo: FLUJOS.has(id) }; }) }));
+  g.forEach((gr) => gr.s.forEach((s) => { s.nombre = s.nombre || s.id; }));
+  return g;
+}
+const FREQ_ORD = { diaria: 0, semanal: 1, mensual: 2, anual: 3 };
+function clavePeriodo(iso, f) {
+  if (f === 'MENSUAL') return iso.slice(0, 7);
+  if (f === 'ANUAL') return iso.slice(0, 4);
+  if (f === 'SEMANAL') { const d = aDia(iso); const dow = (new Date(d * DIA).getUTCDay() + 6) % 7; return aIso(d - dow); }
+  return iso;
+}
+function construir() {
+  const x = S.x, cat = catalogo().flatMap((g) => g.s), elegidas = x.sel.map((id) => cat.find((s) => s.id === id)).filter(Boolean);
+  const fMin = x.desde || '0000', fMax = x.hasta || '9999';
+  const destino = { ORIGINAL: 0, SEMANAL: 1, MENSUAL: 2, ANUAL: 3 }[x.f];
+  const filas = new Map(); // clave -> {fecha, valores}
+  elegidas.forEach((s, j) => {
+    const tab = S.d[s.tab], col = tab.cols[s.col]; if (!col) return;
+    const usar = destino > FREQ_ORD[s.f] ? x.f : 'ORIGINAL';
+    const grupos = new Map();
+    for (let i = 0; i < tab.fechas.length; i++) {
+      const f = tab.fechas[i]; if (f < fMin || f > fMax || !isFinite(col[i])) continue;
+      const k = usar === 'ORIGINAL' ? f : clavePeriodo(f, usar);
+      const g = grupos.get(k) || { f, v: [] }; g.f = f; g.v.push(col[i]); grupos.set(k, g);
+    }
+    grupos.forEach((g, k) => {
+      const v = s.flujo ? g.v.reduce((a, b) => a + b, 0) : x.agg === 'PROMEDIO' ? g.v.reduce((a, b) => a + b, 0) / g.v.length : g.v[g.v.length - 1];
+      const clave = usar === 'ORIGINAL' && destino > 0 ? clavePeriodo(k, x.f) : k;
+      const fila = filas.get(clave) || { fecha: g.f, v: new Array(elegidas.length).fill(NaN) };
+      if (g.f > fila.fecha) fila.fecha = g.f;
+      fila.v[j] = v; filas.set(clave, fila);
+    });
+  });
+  const orden = [...filas.values()].sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const nombres = elegidas.map((s) => s.nombre);
+  let cab, datos;
+  if (x.e === 'ANCHA') { cab = ['fecha', ...nombres]; datos = orden.map((r) => [r.fecha, ...r.v]); }
+  else { cab = ['fecha', 'serie', 'valor']; datos = []; nombres.forEach((n, j) => orden.forEach((r) => { if (isFinite(r.v[j])) datos.push([r.fecha, n, r.v[j]]); })); datos.sort((a, b) => a[0].localeCompare(b[0])); }
+  return { cab, datos, elegidas, filasN: orden.length };
+}
+function rangoDisponible() {
+  let a = '9999', b = '0000';
+  catalogo().flatMap((g) => g.s).filter((s) => S.x.sel.includes(s.id)).forEach((s) => {
+    const tab = S.d[s.tab], col = tab.cols[s.col]; if (!col) return;
+    for (let i = 0; i < col.length; i++) if (isFinite(col[i])) { if (tab.fechas[i] < a) a = tab.fechas[i]; break; }
+    const k = ultimo(col); if (k >= 0 && tab.fechas[k] > b) b = tab.fechas[k];
+  });
+  return a > b ? null : [a, b];
+}
+function aplicarRango() {
+  const r = rangoDisponible(); if (!r) return;
+  const fin = aDia(r[1]);
+  S.x.hasta = r[1];
+  S.x.desde = S.x.r === 'TODO' ? r[0] : aIso(desdeRango(S.x.r, fin) + (S.x.r === 'YTD' ? 1 : 0));
+}
+function nombreArchivo(res) {
+  const n = res.elegidas.map((s) => s.nombre).slice(0, 3).join('-') + (res.elegidas.length > 3 ? '-etc' : '');
+  return `bvc-bcv_${n}_${S.x.f.toLowerCase()}_${S.x.desde}_${S.x.hasta}.${S.x.fmt.toLowerCase()}`.replace(/[|]/g, '_');
+}
+function renderExportar(app) {
+  if (!S.x.hasta) aplicarRango();
+  app.innerHTML = marco(`<div><a href="#mercado" class="back">${t('volver')}</a><h1>${t('x_h1')}</h1><p class="lead">${t('x_lead')}</p></div><div class="xg"><div class="xcol" id="x-conf"></div><div class="prev" id="x-prev"></div></div>`, '', 'BVC ' + t('y') + ' BCV');
+  XP.conf(); XP.prev();
+}
+const XP = {
+  conf() {
+    const x = S.x, q = norm(x.q), grupos = catalogo();
+    const total = x.sel.length;
+    const lista = grupos.map((g) => {
+      const vis = g.s.filter((s) => !q || norm(s.l + ' ' + s.nombre).includes(q));
+      if (!vis.length) return '';
+      const n = g.s.filter((s) => x.sel.includes(s.id)).length;
+      return `<div class="xgr"><div class="gh"><span>${esc(g.n)}</span><span class="dim">${n} / ${g.s.length}</span></div>` +
+        vis.map((s) => `<label><input type="checkbox" data-a="x-s" value="${esc(s.id)}" ${x.sel.includes(s.id) ? 'checked' : ''}><span>${esc(s.l)}</span><span class="dim" style="font-size:11px">${t(s.f)}</span></label>`).join('') + '</div>';
+    }).join('');
+    const r = rangoDisponible();
+    const opc = (n, act, ops, on) => `<div class="opt"><span>${t(n)}</span>${seg(act, ops.map((o) => [o, t(o)]), on)}</div>`;
+    document.getElementById('x-conf').innerHTML =
+      `<div class="card"><div class="xh"><span>${t('series')}</span><span class="sm dim">${total} ${t('selec')} · <a href="#" data-a="x-todas">${t('todas')}</a> · <a href="#" data-a="x-ninguna">${t('ninguna')}</a></span></div>` +
+      `<div class="xs"><input type="search" id="x-q" aria-label="${t('buscar')}" placeholder="${t('buscar')}" value="${esc(x.q)}"></div><div class="xl">${lista}</div></div>` +
+      `<div class="card xp"><div class="t">${t('periodo')}</div><div class="dates"><label>${t('desde')}<input type="date" data-a="x-desde" value="${x.desde}"></label><label>${t('hasta')}<input type="date" data-a="x-hasta" value="${x.hasta}"></label></div>` +
+      seg('x-r', ['1M', '3M', 'YTD', '1A', '5A', 'TODO'].map((o) => [o, t('r' + o)]), x.r, 'full') +
+      (r ? `<div class="sm dim" style="margin-top:8px">${t('disponible')}: ${fFecha(r[0])} ${t('a')} ${fFecha(r[1])}</div>` : '') + '</div>' +
+      `<div class="card xp"><div class="t">${t('frec_fmt')}</div>` + opc('frecuencia', 'x-f', ['ORIGINAL', 'SEMANAL', 'MENSUAL', 'ANUAL'], x.f) +
+      opc('agregacion', 'x-agg', ['ULTIMO', 'PROMEDIO'], x.agg) + `<div class="opt"><span>${t('formato')}</span>${seg('x-fmt', [['XLSX', 'XLSX'], ['CSV', 'CSV']], x.fmt)}</div>` +
+      opc('estructura', 'x-e', ['ANCHA', 'LARGA'], x.e) + '</div>';
+  },
+  prev() {
+    const x = S.x, host = document.getElementById('x-prev');
+    if (!x.sel.length) { host.innerHTML = `<div class="card"><div class="xh">${t('vista')}</div><div class="xp dim">${t('elige')}</div></div><div class="sm dim">${t('fuentes_x')}</div>`; return; }
+    const res = construir(), cols = res.cab.length, ult = res.datos.slice(-6);
+    const letra = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
+    const celdas = (r) => r.map((v) => typeof v === 'number' ? (isFinite(v) ? String(+v.toPrecision(12)) : '') : esc(v));
+    const filasHtml = `<tr><td></td>${res.cab.map((_, i) => `<td>${letra(i)}</td>`).join('')}</tr><tr><td class="rn">1</td>${res.cab.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>` +
+      ult.map((r, k) => `<tr><td class="rn">${res.datos.length - ult.length + k + 2}</td>${celdas(r).map((c, i) => `<td style="${i === 0 || (x.e === 'LARGA' && i === 1) ? 'text-align:left' : ''}">${c}</td>`).join('')}</tr>`).join('');
+    const icono = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#1d7a4f" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="12" height="12"/><path d="M2 6h12M2 10h12M6 2v12"/></svg>';
+    host.innerHTML = `<div class="card"><div class="xh"><span>${t('vista')}</span><span class="sm dim">${num(res.datos.length, 0)} ${t('filas')} · ${cols} ${t('columnas')}</span></div><div class="xp">` +
+      `<div class="sheet"><div class="fname">${icono}${esc(nombreArchivo(res))}</div><div style="overflow-x:auto"><table>${filasHtml}</table></div></div>` +
+      `<div class="stats"><div><b>${res.elegidas.length}</b><span>series</span></div><div><b>${num(res.filasN, 0)}</b><span>${t('obs')}</span></div><div><b>${t(x.f === 'ORIGINAL' ? 'original' : x.f === 'SEMANAL' ? 'semanal' : x.f === 'MENSUAL' ? 'mensual' : 'anual')}</b><span>${t(x.agg === 'ULTIMO' ? 'ULTIMO' : 'PROMEDIO').toLowerCase()}</span></div></div>` +
+      `<button type="button" class="dl" data-a="x-dl" ${res.datos.length ? '' : 'disabled'}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v8m0 0l-3.5-3.5M8 10l3.5-3.5M2.5 13.5h11"/></svg>${t('descargar')} ${x.fmt}</button></div></div>` +
+      `<div class="sm dim">${t('fuentes_x')}</div>`;
+  }
+};
+function descargar() {
+  const res = construir(); const nombre = nombreArchivo(res);
+  let blob;
+  if (S.x.fmt === 'CSV') {
+    const c = (v) => typeof v === 'number' ? (isFinite(v) ? String(v) : '') : /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    blob = new Blob([[res.cab, ...res.datos].map((r) => r.map(c).join(',')).join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
+  } else blob = xlsx(res.cab, res.datos);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// XLSX mínimo (una hoja, sin compresión): evita depender de librerías externas
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(archivos) {
+  const enc = new TextEncoder(), partes = [], central = []; let off = 0, tam = 0;
+  for (const f of archivos) {
+    const nm = enc.encode(f.n), d = enc.encode(f.d), crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(12, 33, true);
+    h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
+    partes.push(new Uint8Array(h.buffer), nm, d);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(14, 33, true);
+    c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm); tam += 46 + nm.length;
+    off += 30 + nm.length + d.length;
+  }
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, archivos.length, true); e.setUint16(10, archivos.length, true); e.setUint32(12, tam, true); e.setUint32(16, off, true);
+  return new Blob([...partes, ...central, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function xlsx(cab, datos) {
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', P = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const xe = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const letra = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
+  const celda = (v, ref) => {
+    if (typeof v === 'number') return isFinite(v) ? `<c r="${ref}"><v>${v}</v></c>` : '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return `<c r="${ref}" s="1"><v>${aDia(v) + 25569}</v></c>`;
+    return `<c r="${ref}" t="inlineStr"><is><t>${xe(v)}</t></is></c>`;
+  };
+  const filas = [cab, ...datos].map((r, i) => `<row r="${i + 1}">${r.map((v, j) => i === 0 ? `<c r="${letra(j)}1" t="inlineStr"><is><t>${xe(v)}</t></is></c>` : celda(v, letra(j) + (i + 1))).join('')}</row>`).join('');
+  const x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zip([
+    { n: '[Content_Types].xml', d: x + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+    { n: '_rels/.rels', d: x + `<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { n: 'xl/workbook.xml', d: x + `<workbook xmlns="${NS}" xmlns:r="${R}"><sheets><sheet name="datos" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+    { n: 'xl/_rels/workbook.xml.rels', d: x + `<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>` },
+    { n: 'xl/styles.xml', d: x + `<styleSheet xmlns="${NS}"><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/></numFmts><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>` },
+    { n: 'xl/worksheets/sheet1.xml', d: x + `<worksheet xmlns="${NS}"><sheetData>${filas}</sheetData></worksheet>` }
+  ]);
+}
+
+// ---------------------------------------------------------------- eventos
+const toggle = (arr, v) => arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a]');
+  if (!b) { if (S.pv.open && S.page === 'mercado' && !ev.target.closest('.pop')) { S.pv.open = false; SECC.pv(); } return; }
+  const a = b.dataset.a, v = b.dataset.v;
+  if (b.tagName === 'INPUT' || b.tagName === 'SELECT') return; // los maneja 'change'
+  if (b.tagName === 'A') ev.preventDefault();
+  switch (a) {
+    case 'lang': S.lang = v; localStorage.setItem('lang', v); render(); break;
+    case 'idx': { const n = toggle(S.idx.sel, v); if (n.length) S.idx.sel = INDICES.filter((c) => n.includes(c)); SECC.idx(); break; }
+    case 'idx-r': S.idx.r = v; SECC.idx(); break;
+    case 'acc-m': S.acc.m = v; SECC.acc(); break;
+    case 'acc-r': S.acc.r = v; SECC.acc(); break;
+    case 'monto-c': S.monto.c = v; SECC.monto(); break;
+    case 'monto-r': S.monto.r = v; SECC.monto(); break;
+    case 'rend-p': S.rend.p = v; SECC.rend(); break;
+    case 'rend-c': S.rend.c = v; SECC.rend(); break;
+    case 'pv-m': S.pv.m = v; SECC.pv(); break;
+    case 'pv-c': S.pv.c = v; SECC.pv(); break;
+    case 'pv-open': S.pv.open = !S.pv.open; SECC.pv(); break;
+    case 'ev-f': S.ev.f = v; S.ev.all = false; SECC.ev(); break;
+    case 'ev-all': S.ev.all = !S.ev.all; SECC.ev(); break;
+    case 'tc-v': S.tcm.v = v; MACRO.tc(); break;
+    case 'inpc-v': S.inpc.v = v; MACRO.inpc(); break;
+    case 'liq-c': S.liq.c = v; MACRO.liq(); break;
+    case 'liq-m': S.liq.m = v; MACRO.liq(); break;
+    case 'x-r': S.x.r = v; aplicarRango(); XP.conf(); XP.prev(); break;
+    case 'x-f': S.x.f = v; XP.conf(); XP.prev(); break;
+    case 'x-agg': S.x.agg = v; XP.conf(); XP.prev(); break;
+    case 'x-fmt': S.x.fmt = v; XP.conf(); XP.prev(); break;
+    case 'x-e': S.x.e = v; XP.conf(); XP.prev(); break;
+    case 'x-todas': { const q = norm(S.x.q); const ids = catalogo().flatMap((g) => g.s).filter((s) => !q || norm(s.l + ' ' + s.nombre).includes(q)).map((s) => s.id); S.x.sel = [...new Set([...S.x.sel, ...ids])]; aplicarRango(); XP.conf(); XP.prev(); break; }
+    case 'x-ninguna': S.x.sel = []; XP.conf(); XP.prev(); break;
+    case 'x-dl': descargar(); break;
+  }
+});
+document.addEventListener('change', (ev) => {
+  const e = ev.target, a = e.dataset.a; if (!a) return;
+  switch (a) {
+    case 'idx-fx': S.idx.fx = e.checked; SECC.idx(); break;
+    case 'acc-tk': S.acc.tk = e.value; SECC.acc(); break;
+    case 'acc-fx': S.acc.fx = e.checked; SECC.acc(); break;
+    case 'acc-ev': S.acc.ev = e.checked; SECC.acc(); break;
+    case 'pv-tk': {
+      S.pv.sel = e.checked ? [...new Set([...S.pv.sel, e.value])].sort() : S.pv.sel.filter((x) => x !== e.value);
+      const sc = document.querySelector('.dlg')?.scrollTop || 0; SECC.pv(); const d = document.querySelector('.dlg'); if (d) d.scrollTop = sc; break;
+    }
+    case 'x-s': {
+      S.x.sel = e.checked ? [...S.x.sel, e.value] : S.x.sel.filter((x) => x !== e.value);
+      const lst = document.querySelector('.xl'), sc = lst?.scrollTop || 0;
+      if (S.x.r === 'TODO' || !S.x.hasta) aplicarRango();
+      XP.conf(); XP.prev(); const l2 = document.querySelector('.xl'); if (l2) l2.scrollTop = sc; break;
+    }
+    case 'x-desde': S.x.desde = e.value; S.x.r = ''; XP.conf(); XP.prev(); break;
+    case 'x-hasta': S.x.hasta = e.value; S.x.r = ''; XP.conf(); XP.prev(); break;
+  }
+});
+document.addEventListener('input', (ev) => {
+  if (ev.target.id !== 'x-q') return;
+  S.x.q = ev.target.value; const pos = ev.target.selectionStart; XP.conf();
+  const q = document.getElementById('x-q'); q.focus(); q.setSelectionRange(pos, pos);
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && S.pv.open && S.page === 'mercado') { S.pv.open = false; SECC.pv(); } });
+
+function ruta() {
+  const h = location.hash.replace('#', '');
+  S.page = h === 'macro' || h === 'exportar' ? h : 'mercado';
+  S.pv.open = false;
+  window.scrollTo(0, 0);
+  render();
+}
+window.addEventListener('hashchange', ruta);
+ruta();
+document.fonts?.ready.then(() => document.querySelectorAll('.plot').forEach((p) => dibujar(p)));
 </script>
 </body>
 </html>

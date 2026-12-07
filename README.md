@@ -44,6 +44,7 @@ Folder `data/bcv/`. Long format: `fecha, serie, valor, unidad, provisional, arch
 | `interbancario.csv` | Overnight interbank market: amount and rates | daily | 1998 |
 | `tasas_interes.csv` | Lending and deposit rates of universal banks | monthly | 2004 |
 | `diccionario_datos.csv` | Description (Spanish and English), unit, coverage and BCV page for every series | | |
+| `web/` | Wide-format extracts of the continuous versions, read by the website | | |
 
 ---
 
@@ -164,6 +165,7 @@ If a source fails, the previous data is kept and the error is recorded in the ru
 | `R/bcv_parsers.R` | One reader per BCV file format |
 | `R/bcv_continuas.R` | Continuous version and suspicious-jump check |
 | `R/bcv_diccionario.R` | Data dictionary in Spanish and English |
+| `R/bcv_web.R` | Extracts for the website (`data/bcv/web/`) |
 | `tests/testthat/` | Tests with synthetic files and with real values checked by hand |
 | `index.html` | The website: it only reads the CSV files and presents them |
 | `diseno/` | Website design (mockups) |
@@ -175,10 +177,12 @@ To add a BCV source, add an entry to `R/bcv_catalogo.R` and its reader to `R/bcv
 ## Reading the website
 
 **Stock market**
+- The indices chart can show the IBC, the financial and the industrial index at once, on the same axis.
 - The IBC before 2025-07-28 is divided by 1,000, because the BVC rescaled the index that day.
 - In each stock's chart, prices are adjusted for corporate actions and the dotted line marks the event's ex-date.
 - The amount traded per session is the sum over all stocks.
 - In corporate actions, `factor = price before ÷ theoretical price after`.
+- Returns leave out stocks without a price on either of the two dates compared.
 - In prices and volume, YTD is the value at the close of the previous year and "1 year ago" the value on the same date a year earlier.
 
 **Macroeconomy**
@@ -191,6 +195,8 @@ To add a BCV source, add an entry to `R/bcv_catalogo.R` and its reader to `R/bcv
 - A series is never taken to a higher frequency than its original one: there is no interpolation.
 - When lowering the frequency, amounts and quantities are summed; for everything else you choose the last value or the average.
 - The last period may be incomplete: its value is the latest one published.
+- BCV series come from the continuous version, in 2021 bolívars.
+- Each row's date is that of the period's latest observation.
 
 ---
 

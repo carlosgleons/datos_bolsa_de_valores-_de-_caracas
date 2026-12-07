@@ -10,6 +10,7 @@
 #   <fuente>_continua.csv   versión aparte: montos en Bs de hoy (ver R/bcv_continuas.R)
 #   diccionario_datos.csv   una fila por serie: descripción, unidad, cobertura...
 #   saltos_sospechosos.csv  control de calidad de la versión continua
+#   web/                    extractos en formato ancho que lee la página
 #
 # Cada fuente se procesa por separado: si una falla (BCV caído, formato
 # nuevo), se conservan sus datos anteriores y las demás siguen.
@@ -22,7 +23,7 @@ suppressPackageStartupMessages({
 # leería como bytes sueltos y escribiría "<c3><b3>" en los CSV.
 if (!isTRUE(l10n_info()[["UTF-8"]])) invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
 for (f in c("R/bcv_descarga.R", "R/bcv_parsers.R", "R/bcv_catalogo.R",
-            "R/bcv_continuas.R", "R/bcv_diccionario.R")) source(f)
+            "R/bcv_continuas.R", "R/bcv_diccionario.R", "R/bcv_web.R")) source(f)
 
 SIN_DESCARGA <- "--sin-descarga" %in% commandArgs(trailingOnly = TRUE)
 DIR_SALIDA <- "data/bcv"
@@ -93,6 +94,8 @@ if (nrow(todo) > 0) {
   write_csv(saltos, file.path(DIR_SALIDA, "saltos_sospechosos.csv"), na = "")
   if (nrow(saltos) > 0) message("\nAVISO: ", nrow(saltos), " saltos sospechosos (ver data/bcv/saltos_sospechosos.csv)")
 }
+
+bcv_extractos_web(DIR_SALIDA)
 
 message("\n== Resumen")
 print(bind_rows(resumen), n = Inf, width = Inf)

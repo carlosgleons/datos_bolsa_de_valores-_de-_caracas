@@ -44,6 +44,7 @@ Carpeta `data/bcv/`. Formato largo: `fecha, serie, valor, unidad, provisional, a
 | `interbancario.csv` | Operaciones interbancarias a un día: monto y tasas | diaria | 1998 |
 | `tasas_interes.csv` | Tasas activas y pasivas de la banca universal | mensual | 2004 |
 | `diccionario_datos.csv` | Descripción en español e inglés, unidad, cobertura y página del BCV de cada serie | | |
+| `web/` | Extractos en formato ancho de las versiones continuas, que lee la página | | |
 
 ---
 
@@ -164,6 +165,7 @@ Si una fuente falla, se conservan los datos anteriores y el error queda en el re
 | `R/bcv_parsers.R` | Un lector por formato de archivo del BCV |
 | `R/bcv_continuas.R` | Versión continua y control de saltos sospechosos |
 | `R/bcv_diccionario.R` | Diccionario de datos en español e inglés |
+| `R/bcv_web.R` | Extractos para la página (`data/bcv/web/`) |
 | `tests/testthat/` | Pruebas con archivos sintéticos y con valores reales verificados a mano |
 | `index.html` | La página web: solo lee los CSV y los presenta |
 | `diseno/` | Diseño de la página (bocetos) |
@@ -175,10 +177,12 @@ Para agregar una fuente del BCV, se añade una entrada en `R/bcv_catalogo.R` y s
 ## Cómo leer la página
 
 **Mercado bursátil**
+- En el gráfico de índices se pueden ver el IBC, el financiero y el industrial a la vez, en el mismo eje.
 - El IBC anterior al 28-07-2025 está dividido entre 1.000, porque ese día la BVC cambió la escala del índice.
 - En el gráfico de cada acción, los precios están ajustados por eventos corporativos y la línea punteada marca la fecha ex del evento.
 - El monto negociado por sesión es la suma de todas las acciones.
 - En eventos corporativos, `factor = precio antes ÷ precio teórico después`.
+- En rendimiento se omiten las acciones sin precio en alguna de las dos fechas comparadas.
 - En precios y volumen, YTD es el valor al cierre del año anterior y "hace 1 año" el de la misma fecha del año anterior.
 
 **Macroeconomía**
@@ -191,6 +195,8 @@ Para agregar una fuente del BCV, se añade una entrada en `R/bcv_catalogo.R` y s
 - Una serie nunca se lleva a una frecuencia mayor que la original: no se interpola.
 - Al bajar la frecuencia, los montos y cantidades se suman; para el resto se elige el último valor o el promedio.
 - El último período puede estar incompleto: su valor corresponde al último dato publicado.
+- Las series del BCV salen de la versión continua, en bolívares de 2021.
+- La fecha de cada fila es la del último dato del período.
 
 ---
 
