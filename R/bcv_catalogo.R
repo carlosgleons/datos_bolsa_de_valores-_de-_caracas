@@ -35,12 +35,17 @@ bcv_fuentes <- list(
   tc_historico = list(
     frecuencia = "diaria",
     nombre    = "Tipo de cambio de referencia Bs/US$, serie histórica",
-    pagina    = "estadisticas/otras-monedas",
-    patron    = "2_1_1_tdc\\.xlsx?$",
+    # 2016 en adelante: 2_1_1_tdc (otras monedas). 1997-2015: el BCV publica el
+    # tipo de cambio oficial junto a las reservas internacionales (2_1_1s, 2_1_1_s1).
+    pagina    = c("estadisticas/otras-monedas", "estadisticas/reservas-internacionales"),
+    patron    = "2_1_1_tdc\\.xlsx?$|/2_1_1s\\.xls$|/2_1_1_s1\\.xls$",
     paginado  = FALSE,
     conservar = "todas",
-    refrescar = function(url) TRUE,
-    parsers = list("2_1_1_tdc" = parse_tc_historico)
+    refrescar = function(url) grepl("2_1_1_tdc", url),  # 2_1_1s y 2_1_1_s1 son series cerradas
+    parsers = list(
+      "2_1_1_tdc"           = parse_tc_historico,
+      "_2_1_1(s|_s1)\\.xls" = function(f) parse_reservas_tc(f) |> filter(str_starts(serie, "tc_"))
+    )
   ),
   tasas_informativas = list(
     frecuencia = "diaria",
@@ -92,6 +97,50 @@ bcv_fuentes <- list(
       "base_monetaria_semanal"                 = parse_base_semanal,
       "(usos|fuentes)_de_la_base.*1997-2000"   = parse_base_1997_2000
     )
+  ),
+  reservas_internacionales = list(
+    frecuencia = "diaria",
+    nombre    = "Reservas internacionales (BCV, FIEM/FEM y total)",
+    pagina    = "estadisticas/reservas-internacionales",
+    patron    = "/2_1_1(s|_s1)?\\.xlsx?$",
+    paginado  = FALSE,
+    conservar = "ultima",
+    refrescar = function(url) !grepl("/2_1_1(s|_s1)\\.xls$", url),
+    parsers = list("_2_1_1(s|_s1)?\\.xlsx?$" = function(f) parse_reservas_tc(f) |> filter(str_starts(serie, "ri_")))
+  ),
+  reservas_excedentes = list(
+    frecuencia = "diaria",
+    nombre    = "Reservas bancarias excedentes",
+    pagina    = "estadisticas/reservas-bancarias-excedentes",
+    patron    = "/1_1_4\\.xlsx?$",
+    paginado  = FALSE,
+    conservar = "ultima",
+    refrescar = function(url) TRUE,
+    parsers = list("_1_1_4\\.xls" = parse_reservas_excedentes)
+  ),
+  interbancario = list(
+    frecuencia = "diaria",
+    nombre    = "Operaciones interbancarias a un día (overnight)",
+    pagina    = "estadisticas/tasas-de-interes",
+    patron    = "/1_3_29\\.xlsx?$",
+    paginado  = FALSE,
+    conservar = "ultima",
+    refrescar = function(url) TRUE,
+    parsers = list("_1_3_29\\.xls" = parse_interbancario_1d)
+  ),
+  tasas_interes = list(
+    frecuencia = "mensual",
+    nombre    = "Tasas de interés activas y pasivas de la banca universal",
+    pagina    = "estadisticas/tasas-de-interes",
+    patron    = "/1_1_6_mensual\\.xlsx?$|/1_1_7_mensual_nuevo\\.xlsx?$|/1_1_9_mensual\\.xlsx?$",
+    paginado  = FALSE,
+    conservar = "todas",
+    refrescar = function(url) !grepl("1_1_9_", url),  # 1_1_9 cerró en marzo de 2020
+    parsers = list(
+      "_1_1_6_mensual"       = function(f) parse_tasas_mensual(f, TASAS_PASIVAS),
+      "_1_1_7_mensual_nuevo" = function(f) parse_tasas_mensual(f, TASAS_ACTIVAS_NUEVO),
+      "_1_1_9_mensual"       = function(f) parse_tasas_mensual(f, TASAS_ACTIVAS_2004_2020)
+    )
   )
 )
 
@@ -99,11 +148,13 @@ bcv_fuentes <- list(
 # Devuelve tibble(url, texto, archivo_local) con la copia vigente de cada archivo.
 bcv_actualizar_fuente <- function(id) {
   f <- bcv_fuentes[[id]]
-  enlaces <- if (isTRUE(f$paginado)) bcv_enlaces_paginado(f$pagina, f$patron) else bcv_enlaces(f$pagina, f$patron)
-  if (nrow(enlaces) == 0) stop("BCV: no se encontraron enlaces para '", id, "' en ", f$pagina)
+  enlaces <- map_dfr(f$pagina, function(p)
+    if (isTRUE(f$paginado)) bcv_enlaces_paginado(p, f$patron) else bcv_enlaces(p, f$patron)) |>
+    distinct(url, .keep_all = TRUE)
+  if (nrow(enlaces) == 0) stop("BCV: no se encontraron enlaces para '", id, "' en ", paste(f$pagina, collapse = ", "))
   reg <- bcv_registro()
   locales <- vapply(enlaces$url, function(u) {
-    previo <- reg |> filter(url == u) |> slice_tail(n = 1)
+    previo <- reg |> filter(url == u, serie == id) |> slice_tail(n = 1)  # cada fuente guarda su copia
     if (nrow(previo) == 1 && file.exists(previo$archivo_local) && !f$refrescar(u)) {
       return(previo$archivo_local)
     }

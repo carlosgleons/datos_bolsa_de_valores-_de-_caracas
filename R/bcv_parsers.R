@@ -81,7 +81,7 @@ num <- function(x) {
 # Fecha "dd/mm/aaaa" (con o sin marca de provisional) o serial de Excel
 fecha_bcv <- function(x) {
   x <- str_trim(as.character(x))
-  out <- as.Date(str_extract(x, "\\d{2}/\\d{2}/\\d{4}"), "%d/%m/%Y")
+  out <- as.Date(str_match(x, "^(\\d{2}/\\d{2}/\\d{4})")[, 2], "%d/%m/%Y")  # solo al inicio: las notas citan fechas
   # "04-Ene-13", "03-Jul-2009": mes abreviado en español
   m <- str_match(x, "^(\\d{1,2})-([A-Za-z]{3})-(\\d{2,4})\\b")
   abr <- c(ene = 1, feb = 2, mar = 3, abr = 4, may = 5, jun = 6, jul = 7, ago = 8, sep = 9, oct = 10, nov = 11, dic = 12)
@@ -387,3 +387,156 @@ parse_tc_historico <- function(f) {
       esquema(f, h)
   })
 }
+
+# ------------------------------------------------------------------------------
+# 7. Reservas internacionales diarias (una hoja por año) y, en los archivos
+#    1997-2015, el tipo de cambio oficial Bs/US$ que el BCV publica al lado.
+#    Las columnas se ubican por su encabezado, no por posición.
+# ------------------------------------------------------------------------------
+encabezado <- function(x, filas = 1:8) {
+  filas <- filas[filas <= nrow(x)]
+  vapply(seq_along(x), function(j) str_squish(paste(na.omit(x[[j]][filas]), collapse = " ")), character(1))
+}
+
+# Filas cuya fecha rompe el orden de la hoja (p. ej. "03/07/1997" entre el
+# 01/08 y el 30/07): errores de tipeo de la fecha en la fuente. No se corrige la
+# fecha (sería inventar); la fila se omite y se avisa en el registro.
+en_secuencia <- function(fechas, contexto = "") {
+  i <- which(!is.na(fechas)); d <- as.numeric(fechas[i]); n <- length(d)
+  ok <- rep(TRUE, n)
+  if (n >= 3) {
+    signo <- sign(median(diff(d)))
+    j <- 2:(n - 1)
+    rompe <- (d[j] - d[j - 1]) * signo < 0 | (d[j + 1] - d[j]) * signo < 0
+    vecinos_en_orden <- (d[j + 1] - d[j - 1]) * signo > 0
+    ok[j] <- !(rompe & vecinos_en_orden)
+  }
+  if (any(!ok)) message("  Fecha fuera de secuencia omitida ", contexto, ": ", paste(format(fechas[i][!ok]), collapse = ", "))
+  out <- !is.na(fechas); out[i] <- ok; out
+}
+
+# Fechas válidas de una hoja anual: en el año de la hoja, en el orden de la
+# hoja y no repetidas. Una fecha de otro año (p. ej. "11/03/2003" en la hoja
+# 2009) o repetida con valores distintos no se puede atribuir con certeza: la
+# fila se omite (no se corrige) y se avisa en el registro.
+filas_validas <- function(fechas, hoja, contexto) {
+  ok <- en_secuencia(fechas, contexto)
+  anio <- suppressWarnings(as.integer(str_extract(hoja, "\\d{4}")))
+  if (!is.na(anio)) {
+    otro <- ok & as.integer(format(fechas, "%Y")) != anio
+    if (any(otro)) message("  Fecha de otro año omitida ", contexto, ": ", paste(format(fechas[otro]), collapse = ", "))
+    ok <- ok & !otro
+  }
+  rep_ <- ok & fechas %in% fechas[ok][duplicated(fechas[ok])]
+  if (any(rep_)) message("  Fecha repetida omitida ", contexto, ": ", paste(unique(format(fechas[rep_])), collapse = ", "))
+  ok & !rep_
+}
+
+parse_reservas_tc <- function(f) {
+  hojas <- excel_sheets(f)
+  hojas <- hojas[str_detect(str_trim(hojas), "^\\d{4}$")]
+  map_dfr(hojas, function(h) {
+    x <- leer_texto(f, h)
+    if (ncol(x) < 2) return(NULL)
+    enc <- toupper(encabezado(x))
+    fila5 <- toupper(str_squish(coalesce(unlist(x[which(str_detect(toupper(coalesce(x$c1, "")), "^FECHA"))[1], ]), "")))
+    fechas <- fecha_bcv(x$c1); ok <- filas_validas(fechas, h, paste(basename(f), h))
+    if (!any(ok)) return(NULL)
+    cols <- list()
+    # Bloque de reservas: el primero (USD). En 2016+ siguen bloques en EUR y yuanes.
+    j_bcv <- which(fila5 == "BCV")[1]
+    if (!is.na(j_bcv)) {
+      if (!str_detect(paste(enc[j_bcv:(j_bcv + 2)], collapse = " "), "US")) stop("Bloque de reservas sin US$ en ", basename(f), " hoja ", h)
+      cols$ri_bcv <- j_bcv
+      cols$ri_fiem_fem <- j_bcv + 1
+      cols$ri_total <- j_bcv + 2
+    } else if (str_detect(enc[2], "RESERVAS")) {
+      cols$ri_total <- 2   # 1997-1998: solo reservas totales
+    }
+    compra <- which(fila5 == "COMPRA"); venta <- which(fila5 == "VENTA")
+    if (length(compra) >= 1) { cols$tc_usd_historico_compra <- compra[1]; cols$tc_usd_historico_venta <- venta[1] }
+    if (length(compra) >= 2) { cols$tc_usd_historico_2_compra <- compra[2]; cols$tc_usd_historico_2_venta <- venta[2] }
+    map_dfr(names(cols), function(s) tibble(fecha = fechas[ok], serie = s, valor = num(x[[cols[[s]]]][ok]),
+                                            provisional = es_provisional(x$c1[ok]))) |>
+      mutate(unidad = if_else(str_starts(serie, "ri_"), "millones de USD",
+                              paste(expresion_vigente(fecha), "por USD")),
+             frecuencia = "diaria") |>
+      esquema(f, h)
+  })
+}
+
+# ------------------------------------------------------------------------------
+# 8. Series diarias en hojas anuales con montos en Bs y tasas: reservas
+#    bancarias excedentes (1_1_4) y operaciones interbancarias a 1 día (1_3_29).
+#    Cada hoja está en la expresión monetaria vigente en cada fecha (verificado
+#    en 2008, 2018 y 2021 por continuidad). Se omiten las filas de promedio.
+# ------------------------------------------------------------------------------
+parse_diario_anual <- function(f, columnas, esperado) {
+  map_dfr(excel_sheets(f), function(h) {
+    x <- leer_texto(f, h)
+    if (ncol(x) < max(unlist(columnas))) return(NULL)
+    enc <- toupper(encabezado(x))
+    for (s in names(esperado)) {
+      if (!str_detect(enc[columnas[[s]]], esperado[[s]])) stop("Formato inesperado en ", basename(f), " hoja ", h, ": columna de ", s)
+    }
+    fechas <- fecha_bcv(x$c1); ok <- filas_validas(fechas, h, paste(basename(f), h))
+    if (!any(ok)) return(NULL)
+    map_dfr(names(columnas), function(s) tibble(fecha = fechas[ok], serie = s, valor = num(x[[columnas[[s]]]][ok]),
+                                                provisional = es_provisional(x$c1[ok]))) |>
+      mutate(unidad = if_else(str_detect(serie, "monto"), paste0("millones de ", expresion_vigente(fecha)), "% anual"),
+             frecuencia = "diaria") |>
+      esquema(f, h)
+  })
+}
+
+parse_reservas_excedentes <- function(f) {
+  parse_diario_anual(f, list(reservas_excedentes_monto = 2), list(reservas_excedentes_monto = "MONTO"))
+}
+
+parse_interbancario_1d <- function(f) {
+  parse_diario_anual(f,
+    list(interbancario_1d_monto = 2, interbancario_1d_tasa_min = 4, interbancario_1d_tasa_max = 6, interbancario_1d_tasa_prom = 8),
+    list(interbancario_1d_monto = "MONTO", interbancario_1d_tasa_min = "M[IÍ]NIMA",
+         interbancario_1d_tasa_max = "M[AÁ]XIMA", interbancario_1d_tasa_prom = "PROMEDIO"))
+}
+
+# ------------------------------------------------------------------------------
+# 9. Tasas de interés mensuales de la banca universal (fila de año + meses).
+#    "-" = sin valor para el período (NA). Columnas verificadas por encabezado.
+# ------------------------------------------------------------------------------
+parse_tasas_mensual <- function(f, columnas) {
+  x <- leer_texto(f, 1)
+  enc <- toupper(encabezado(x, 1:9))
+  for (s in names(columnas)) {
+    if (!str_detect(enc[as.integer(columnas[[s]][1])], columnas[[s]][2])) stop("Formato inesperado en ", basename(f), ": columna de ", s)
+  }
+  etiqueta <- str_trim(x$c1)
+  anio <- NA_integer_; out <- list()
+  for (i in seq_along(etiqueta)) {
+    e <- etiqueta[i]
+    if (is.na(e)) next
+    if (str_detect(e, "^\\d{4}\\b")) { anio <- as.integer(str_sub(e, 1, 4)); next }
+    mes <- MESES[tolower(str_trim(str_remove(e, "\\(?\\*.*$")))]
+    if (is.na(mes) || is.na(anio)) next
+    out[[length(out) + 1]] <- tibble(fecha = as.Date(sprintf("%d-%02d-01", anio, mes)), serie = names(columnas),
+                                     valor = num(vapply(columnas, function(c) x[[as.integer(c[1])]][i], character(1))),
+                                     provisional = es_provisional(e))
+  }
+  bind_rows(out) |>
+    mutate(unidad = "% anual nominal", frecuencia = "mensual") |>
+    esquema(f, excel_sheets(f)[1])
+}
+
+TASAS_PASIVAS <- list(
+  tasa_pasiva_ahorro = c(3, "AHORRO"), tasa_pasiva_ctas_corrientes = c(4, "CUENTAS CORRIENTES"),
+  tasa_pasiva_plazo_total = c(5, "PLAZO"), tasa_pasiva_plazo_menor_30d = c(6, "MENOR A 30"),
+  tasa_pasiva_plazo_30d = c(7, "^30 D"), tasa_pasiva_plazo_60d = c(8, "^60 D"), tasa_pasiva_plazo_90d = c(9, "^90 D"),
+  tasa_pasiva_plazo_mayor_90d = c(10, "MAYOR A 90"), tasa_pasiva_captaciones_vista = c(11, "NOMINATIVAS"),
+  tasa_pasiva_otros = c(12, "OTROS"))
+TASAS_ACTIVAS_NUEVO <- list(
+  tasa_activa = c(3, "ACTIVA"), tasa_activa_pagares = c(4, "PAGAR"), tasa_activa_prestamos = c(5, "PR[EÉ]STAMOS"),
+  tasa_activa_descuentos = c(6, "DESCUENTOS"), tasa_activa_tarjetas = c(7, "TARJETAS"), tasa_activa_modal = c(9, "MODAL"))
+TASAS_ACTIVAS_2004_2020 <- list(
+  tasa_activa_2004_2020 = c(3, "OPERACIONES ACTIVAS"), tasa_activa_2004_2020_pj = c(4, "JUR[IÍ]DICA"),
+  tasa_activa_2004_2020_pj_corporativo = c(5, "^CLIENTE CORPORATIVO"), tasa_activa_2004_2020_pj_no_corporativo = c(6, "NO CORPORATIVO"),
+  tasa_activa_2004_2020_pn = c(7, "NATURAL"))

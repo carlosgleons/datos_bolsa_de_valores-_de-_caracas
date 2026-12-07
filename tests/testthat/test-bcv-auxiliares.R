@@ -36,3 +36,20 @@ test_that("el control de saltos marca una reconversión olvidada", {
   d$unidad[2] <- "miles de Bs (2021)"
   expect_equal(nrow(bcv_saltos_sospechosos(bcv_continua(d))), 0)
 })
+
+test_that("filas con fecha mal tipeada en la fuente se omiten, no se corrigen", {
+  f <- as.Date(c("1997-08-05", "1997-08-01", "1997-07-03", "1997-07-30", "1997-07-29"))
+  expect_equal(suppressMessages(en_secuencia(f)), c(TRUE, TRUE, FALSE, TRUE, TRUE))
+  f <- as.Date(c("2009-03-13", "2003-03-11", "2009-03-11", "2009-03-10", "2009-03-10", NA))
+  expect_equal(suppressMessages(filas_validas(f, "Reservas 2009", "")), c(TRUE, FALSE, TRUE, FALSE, FALSE, FALSE))
+})
+
+test_that("en series de flujo un día atípico no es un salto; un cambio de hoja mal expresado sí", {
+  d <- tibble(fecha = as.Date("2024-01-02") + 0:9, serie = "interbancario_1d_monto",
+              valor = c(800, 900, 850, 3, 870, 820, 880, 860, 840, 830),
+              unidad = "millones de Bs (2021)", archivo = "x")
+  expect_equal(nrow(bcv_saltos_sospechosos(bcv_continua(d))), 0)
+  d <- tibble(fecha = as.Date("2023-12-26") + 0:9, serie = "interbancario_1d_monto",
+              valor = c(rep(800, 6), rep(800000, 4)), unidad = "millones de Bs (2021)", archivo = "x")
+  expect_equal(bcv_saltos_sospechosos(bcv_continua(d))$fecha, as.Date("2024-01-01"))
+})

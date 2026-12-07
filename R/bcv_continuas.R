@@ -45,14 +45,36 @@ SALTOS_DOCUMENTADOS <- tribble(
 # reconversión olvidada (x1.000 o más). Devuelve las sospechas.
 # Solo compara observaciones separadas por 45 días o menos (las tasas
 # informativas de algunos bancos tienen huecos de años en plena hiperinflación).
-bcv_saltos_sospechosos <- function(continua, umbral = 50, max_dias = 45) {
+# Series de flujo diario (montos negociados, excedentes) que pueden pasar de
+# casi cero a miles de millones de un día a otro: en ellas solo se busca el
+# salto donde un error de expresión podría ocurrir (cambio de hoja anual o
+# fecha de reconversión).
+SERIES_FLUJO <- "^interbancario_.*_monto$|^reservas_excedentes_"
+
+bcv_saltos_sospechosos <- function(continua, umbral = 50, max_dias = 45, k = 5) {
+  # Compara la mediana de las k observaciones siguientes con la de las k
+  # anteriores: un error de expresión desplaza el nivel de forma persistente
+  # (toda una hoja), mientras que un día atípico en una serie de flujo (montos
+  # interbancarios, excedentes) no cambia las medianas. Se marca el punto
+  # donde el salto observación a observación Y el cambio de nivel superan el umbral.
+  nivel <- function(v, desde, hasta) vapply(seq_along(v), function(i) {
+    r <- max(1, i + desde):min(length(v), i + hasta)
+    if (i + hasta < 1 || i + desde > length(v)) NA_real_ else median(v[r])
+  }, numeric(1))
+  fuera <- function(r) !is.na(r) & (r > umbral | r < 1 / umbral)
   continua |>
     filter(es_monto, valor > 0) |>
     arrange(serie, fecha) |>
     group_by(serie) |>
-    mutate(razon = valor / lag(valor), dias = as.numeric(fecha - lag(fecha))) |>
+    mutate(razon = valor / lag(valor),
+           razon_nivel = nivel(valor, 0, k - 1) / nivel(valor, -k, -1),
+           dias = as.numeric(fecha - lag(fecha)),
+           frontera = format(fecha, "%Y") != format(lag(fecha), "%Y") |
+             map2_lgl(lag(fecha), fecha, function(a, b) !is.na(a) && any(EXPRESIONES$desde > a & EXPRESIONES$desde <= b)),
+           marca = fuera(razon) & fuera(razon_nivel) & !is.na(dias) & dias <= max_dias &
+             (!str_detect(serie, SERIES_FLUJO) | coalesce(frontera, FALSE))) |>
     ungroup() |>
-    filter(!is.na(razon), dias <= max_dias, razon > umbral | razon < 1 / umbral) |>
+    filter(marca) |>
     filter(!map2_lgl(serie, fecha, function(s, f)
       any(str_detect(s, SALTOS_DOCUMENTADOS$patron_serie) & f == SALTOS_DOCUMENTADOS$fecha))) |>
     select(serie, fecha, valor, razon, archivo)

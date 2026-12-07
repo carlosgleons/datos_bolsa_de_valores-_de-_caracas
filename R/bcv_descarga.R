@@ -115,7 +115,7 @@ bcv_descargar <- function(url, serie, fecha = Sys.Date(), conservar = c("todas",
   hash  <- digest(bytes, algo = "sha256", serialize = FALSE)
 
   reg   <- bcv_registro()
-  previo <- reg |> filter(url == !!url) |> slice_tail(n = 1)
+  previo <- reg |> filter(url == !!url, serie == !!serie) |> slice_tail(n = 1)
   if (nrow(previo) == 1 && previo$sha256 == hash && file.exists(previo$archivo_local)) {
     return(previo$archivo_local)
   }
