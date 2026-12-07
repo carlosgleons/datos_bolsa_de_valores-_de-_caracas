@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dirección B — Terminal de datos (móvil)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2c5282}a:hover{color:#0d1e35}
+.mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.cond{font-family:'IBM Plex Sans Condensed',sans-serif}
+</style>
+</helmet>
+<div style="width:390px;background:#eef1f5;color:#0d1e35;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.5">
+<div style="background:#0d1e35;color:#fff">
+<header style="height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.1)">
+<span style="display:flex;align-items:center;gap:8px"><span style="width:16px;height:16px;background:#c8973a;display:inline-block"></span><span class="cond" style="font-size:19px;font-weight:700;letter-spacing:0.06em">BVC DATA</span></span>
+<span style="display:flex;gap:6px;align-items:center">
+<button class="mono" style="background:transparent;border:0;color:#fff;font:500 12px 'IBM Plex Mono';height:44px;padding:0 6px">ES<span style="color:#7f93ad">/EN</span></button>
+<a href="#bm-datos" class="cond" style="border:1px solid #c8973a;color:#c8973a;text-decoration:none;font-weight:600;letter-spacing:0.08em;height:42px;padding:0 12px;display:flex;align-items:center">DATOS</a>
+<button aria-label="Menú" style="background:transparent;border:0;color:#fff;width:44px;height:44px"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+</span>
+</header>
+<section style="padding:24px 16px 20px">
+<div class="mono" style="font-size:11px;color:#c8973a;letter-spacing:0.1em">VENEZUELA · DATOS ABIERTOS</div>
+<h1 class="cond" style="margin:10px 0 0;font-size:34px;line-height:1.04;font-weight:600">Base macrofinanciera de Venezuela</h1>
+<p style="margin:10px 0 0;color:#c9d3e0;font-size:15px">Bolsa, cambio, precios y dinero. Fuentes: BVC y BCV.</p>
+</section>
+<div style="display:flex;overflow-x:auto;border-top:1px solid rgba(255,255,255,0.1);background:#0f2540">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="5">
+<div style="flex:0 0 132px;padding:14px 14px;border-right:1px solid rgba(255,255,255,0.08)">
+<div class="cond" style="font-size:11px;letter-spacing:0.08em;color:#9fb0c6;font-weight:600">{{k.n}}</div>
+<div class="mono" style="font-size:19px;color:{{k.vc}}">{{k.v}}</div>
+<div class="mono" style="font-size:11px;color:{{k.cc}}">{{k.c}}</div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<section style="padding:16px">
+<figure style="margin:0;background:#fff;border:1px solid #d0d8e4">
+<div class="cond" style="display:flex;overflow-x:auto;border-bottom:1px solid #d0d8e4;font-size:13px;letter-spacing:0.04em;white-space:nowrap">
+<span style="padding:12px 14px;border-bottom:2px solid #0d1e35;font-weight:600">IBC</span><span style="padding:12px 14px;color:#5b6b80">FINANCIERO</span><span style="padding:12px 14px;color:#5b6b80">INDUSTRIAL</span><span style="padding:12px 14px;color:#5b6b80">CAMBIO</span>
+</div>
+<div style="padding:14px 14px 10px">
+<div style="display:flex;align-items:baseline;gap:10px"><span class="mono" style="font-size:26px">8.891,21</span><span class="mono" style="color:#1d7a4f;font-size:13px">+0,49 %</span></div>
+<svg width="100%" height="160" viewBox="0 0 1000 260" preserveAspectRatio="none" style="margin-top:8px" role="img" aria-label="IBC en escala logarítmica, 2024 a 2026"><path d="M0,252 L57,260 L86,252 L138,245 L172,231 L201,228 L247,227 L276,229 L305,223 L339,219 L356,208 L374,207 L397,196 L425,183 L454,182 L477,175 L494,165 L517,159 L534,147 L557,134 L575,120 L598,110 L621,94 L644,89 L672,93 L690,73 L695,25 L707,49 L718,35 L736,20 L759,18 L776,29 L799,27 L822,27 L845,29 L868,32 L891,32 L908,28 L931,16 L948,1 L954,0 L971,9 L989,2 L1000,6 L1000,260 L0,260Z" fill="#e8eef6"/><path d="M0,252 L57,260 L86,252 L138,245 L172,231 L201,228 L247,227 L276,229 L305,223 L339,219 L356,208 L374,207 L397,196 L425,183 L454,182 L477,175 L494,165 L517,159 L534,147 L557,134 L575,120 L598,110 L621,94 L644,89 L672,93 L690,73 L695,25 L707,49 L718,35 L736,20 L759,18 L776,29 L799,27 L822,27 L845,29 L868,32 L891,32 L908,28 L931,16 L948,1 L954,0 L971,9 L989,2 L1000,6" fill="none" stroke="#0d1e35" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>
+<div class="mono" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #b0bccc;font-size:12px;text-align:center;margin-top:10px"><span style="padding:10px 0">1M</span><span style="padding:10px 0;border-left:1px solid #b0bccc">1A</span><span style="padding:10px 0;border-left:1px solid #b0bccc">YTD</span><span style="padding:10px 0;background:#0d1e35;color:#fff">TODO</span></div>
+</div>
+<figcaption style="padding:10px 14px;border-top:1px solid #d0d8e4;font-size:11px;color:#5b6b80;background:#f8f9fb">Fuente: BVC · escala log · cambio de escala 28-07-2025</figcaption>
+</figure>
+<div style="background:#fff;border:1px solid #d0d8e4;margin-top:16px">
+<div class="cond" style="padding:12px 14px;border-bottom:1px solid #d0d8e4;font-weight:600;letter-spacing:0.06em;font-size:13px">PANEL MACRO · BCV</div>
+<sc-for list="{{macro}}" as="m" hint-placeholder-count="4">
+<div style="display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #eef1f5"><span><span style="font-weight:500">{{m.n}}</span><br><span style="font-size:12px;color:#5b6b80">{{m.u}}</span></span><span class="mono" style="color:{{m.vc}}">{{m.v}}</span></div>
+</sc-for>
+</div>
+</section>
+
+<section id="bm-datos" style="background:#0d1e35;color:#fff;padding:24px 16px 16px">
+<div class="mono" style="font-size:11px;color:#c8973a;letter-spacing:0.1em">DATOS</div>
+<h2 class="cond" style="margin:6px 0 0;font-size:28px;font-weight:600">Configure y descargue</h2>
+<div class="cond" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:14px;font-size:11px;letter-spacing:0.06em"><span style="border-top:3px solid #c8973a;padding-top:6px">01 SERIES</span><span style="border-top:3px solid #c8973a;padding-top:6px">02 PERÍODO</span><span style="border-top:3px solid rgba(255,255,255,0.3);padding-top:6px;color:#c9d3e0">03 OPCIONES</span><span style="border-top:3px solid rgba(255,255,255,0.3);padding-top:6px;color:#c9d3e0">04 DESCARGA</span></div>
+</section>
+<section style="padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="background:#fff;border:1px solid #d0d8e4">
+<div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eef1f5"><span class="cond" style="font-weight:600;letter-spacing:0.06em;font-size:13px">01 SERIES</span><span class="mono" style="font-size:12px;color:#5b6b80">3 / 22</span></div>
+<div style="padding:12px 14px"><input aria-label="Buscar series" placeholder="Buscar series…" style="width:100%;box-sizing:border-box;border:1px solid #b0bccc;padding:11px;font:15px 'IBM Plex Sans'">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="4"><div style="display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eef1f5"><span>{{c.n}}</span><span class="mono" style="font-size:12px;color:#5b6b80">{{c.s}} ›</span></div></sc-for>
+</div>
+</div>
+<div style="background:#fff;border:1px solid #d0d8e4;padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><span class="cond" style="font-weight:600;letter-spacing:0.06em;font-size:13px">02 PERÍODO</span><span class="mono" style="font-size:12px;color:#5b6b80">TODO · 2024-01-02 → 2026-12-03 ›</span></div>
+<div style="background:#fff;border:1px solid #d0d8e4;padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><span class="cond" style="font-weight:600;letter-spacing:0.06em;font-size:13px">03 OPCIONES</span><span class="mono" style="font-size:12px;color:#5b6b80">XLSX · LARGA · ORIGINAL ›</span></div>
+<div style="background:#fff;border:1px solid #d0d8e4;border-top:3px solid #c8973a;padding:14px">
+<div class="cond" style="font-weight:600;letter-spacing:0.06em;font-size:13px">04 SU ARCHIVO</div>
+<div class="mono" style="font-size:11px;margin-top:6px;word-break:break-all;color:#3a5070">bvcdata_IBC-TC_BCV-INPC_2024-01-02_2026-12-03_gen-2026-12-06.xlsx</div>
+<div class="mono" style="font-size:12px;margin-top:8px">3 series · 1.512 obs. · 2 hojas</div>
+<div style="margin-top:10px;padding:8px 10px;background:#fbf6ea;border:1px solid #ead9b3;font-size:12px;color:#6b4c0e">Combina frecuencias diaria y mensual.</div>
+<button class="cond" style="margin-top:12px;width:100%;background:#c8973a;color:#0d1e35;border:0;height:48px;font:700 15px 'IBM Plex Sans Condensed';letter-spacing:0.08em">DESCARGAR XLSX</button>
+</div>
+</section>
+<footer style="background:#fff;border-top:1px solid #d0d8e4;padding:20px 16px;font-size:12px;color:#3a5070">
+<p style="margin:0 0 8px"><strong style="color:#0d1e35">Series sin actualización oficial reciente:</strong> política monetaria, precios al productor, construcción, Zulia, insumo-producto, flujo de fondos, deuda externa, inversión extranjera.</p>
+<p class="mono" style="margin:0;font-size:11px">BVC DATA · CARLOS G. LEÓN · GITHUB · MIT</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const up = '#4caf82', dn = '#e07a7a', mu = '#9fb0c6';
+    return {
+      kpis: [
+        { n: 'IBC', v: '8.891,21', c: '+0,49 %', vc: '#fff', cc: up },
+        { n: 'BS / USD', v: '934,30', c: '+0,24 %', vc: '#fff', cc: mu },
+        { n: 'FINANCIERO', v: '17.386,41', c: '+0,71 %', vc: '#fff', cc: up },
+        { n: 'INDUSTRIAL', v: '3.300,95', c: '−0,47 %', vc: '#fff', cc: dn },
+        { n: 'INPC MENSUAL', v: '[INPC]', c: 'BCV', vc: '#7f93ad', cc: mu }
+      ],
+      macro: [
+        { n: 'Tipo de cambio oficial', u: 'Bs/USD · diaria', v: '934,30', vc: '#0d1e35' },
+        { n: 'INPC general', u: 'mensual', v: '[—]', vc: '#9aa6b6' },
+        { n: 'Liquidez monetaria', u: 'semanal', v: '[—]', vc: '#9aa6b6' },
+        { n: 'Base monetaria', u: 'semanal', v: '[—]', vc: '#9aa6b6' }
+      ],
+      cats: [
+        { n: 'Mercado (BVC)', s: '2/7' },
+        { n: 'Cambiario', s: '1/3' },
+        { n: 'Precios', s: '1/2' },
+        { n: 'Monetario', s: '0/2' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
