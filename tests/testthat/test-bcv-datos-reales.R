@@ -46,7 +46,10 @@ test_that("tipo de cambio oficial 1997-2015: reconversión de 2008 y régimen du
   expect_equal(v$valor[v$fecha == as.Date("2007-12-31")], 2150)
   expect_equal(v$valor[v$fecha == as.Date("2008-01-02")], 2.15)
   expect_equal(v$unidad[v$fecha == as.Date("2007-12-31")], "Bs (hasta 2007) por USD")
-  expect_equal(d$valor[d$serie == "tc_usd_historico_2_venta" & d$fecha == as.Date("2010-01-11")], 4.3)
+  expect_equal(v$valor[v$fecha == as.Date("2010-01-08")], 2.15)
+  expect_equal(v$valor[v$fecha == as.Date("2010-01-11")], 4.3)   # dual 2010: principal = 4,30, el que sigue en 2011
+  expect_equal(d$valor[d$serie == "tc_usd_preferencial_2010_venta" & d$fecha == as.Date("2010-01-11")], 2.6)
+  expect_false(any(d$serie == "tc_usd_preferencial_2010_venta" & d$fecha == as.Date("2010-01-08")))
   expect_false(any(d$fecha == as.Date("1997-07-03") & d$valor == 16476))  # fecha mal tipeada en la fuente
   expect_equal(nrow(bcv_saltos_sospechosos(bcv_continua(d))), 0)
 })

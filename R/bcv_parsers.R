@@ -455,9 +455,25 @@ parse_reservas_tc <- function(f) {
     }
     compra <- which(fila5 == "COMPRA"); venta <- which(fila5 == "VENTA")
     if (length(compra) >= 1) { cols$tc_usd_historico_compra <- compra[1]; cols$tc_usd_historico_venta <- venta[1] }
-    if (length(compra) >= 2) { cols$tc_usd_historico_2_compra <- compra[2]; cols$tc_usd_historico_2_venta <- venta[2] }
-    map_dfr(names(cols), function(s) tibble(fecha = fechas[ok], serie = s, valor = num(x[[cols[[s]]]][ok]),
-                                            provisional = es_provisional(x$c1[ok]))) |>
+    out <- map_dfr(names(cols), function(s) tibble(fecha = fechas[ok], serie = s, valor = num(x[[cols[[s]]]][ok]),
+                                                   provisional = es_provisional(x$c1[ok])))
+    # Régimen dual de 2010 (desde el 11-01-2010): el BCV publica dos pares,
+    # 2,60 (preferencial) y 4,30. La serie principal toma 4,30, el tipo que
+    # continúa en 2011 (criterio: ante la duda, consistencia con los datos más
+    # recientes); el 2,60 va en una serie aparte. Los días con un solo par
+    # (hasta el 08-01-2010, a 2,15) quedan en la principal.
+    if (length(compra) >= 2) {
+      for (lado in c("compra", "venta")) {
+        j1 <- if (lado == "compra") compra[1] else venta[1]
+        j2 <- if (lado == "compra") compra[2] else venta[2]
+        v1 <- num(x[[j1]][ok]); v2 <- num(x[[j2]][ok])
+        principal <- paste0("tc_usd_historico_", lado)
+        out$valor[out$serie == principal] <- coalesce(v2, v1)
+        out <- bind_rows(out, tibble(fecha = fechas[ok], serie = paste0("tc_usd_preferencial_2010_", lado),
+                                     valor = if_else(is.na(v2), NA_real_, v1), provisional = es_provisional(x$c1[ok])))
+      }
+    }
+    out |>
       mutate(unidad = if_else(str_starts(serie, "ri_"), "millones de USD",
                               paste(expresion_vigente(fecha), "por USD")),
              frecuencia = "diaria") |>
