@@ -6785,6 +6785,7 @@ fecha,serie,valor,unidad,provisional,archivo
 2026-12-01,ri_bcv,12342,millones de USD,TRUE,2026-12-07_2_1_1.xlsx
 2026-12-02,ri_bcv,12296,millones de USD,TRUE,2026-12-07_2_1_1.xlsx
 2026-12-03,ri_bcv,12383,millones de USD,TRUE,2026-12-07_2_1_1.xlsx
+2026-12-04,ri_bcv,12164,millones de USD,TRUE,2026-12-07_2_1_1.xlsx
 1999-12-29,ri_fiem_fem,215,millones de USD,FALSE,2026-12-07_2_1_1s.xls
 1999-12-30,ri_fiem_fem,215,millones de USD,FALSE,2026-12-07_2_1_1s.xls
 1999-12-31,ri_fiem_fem,215,millones de USD,FALSE,2026-12-07_2_1_1s.xls
@@ -13330,6 +13331,7 @@ fecha,serie,valor,unidad,provisional,archivo
 2026-12-01,ri_fiem_fem,3,millones de USD,TRUE,2026-12-07_2_1_1.xlsx
 2026-12-02,ri_fiem_fem,3,millones de USD,TRUE,2026-12-07_2_1_1.xlsx
 2026-12-03,ri_fiem_fem,3,millones de USD,TRUE,2026-12-07_2_1_1.xlsx
+2026-12-04,ri_fiem_fem,3,millones de USD,TRUE,2026-12-07_2_1_1.xlsx
 1997-01-02,ri_total,15349,millones de USD,FALSE,2026-12-07_2_1_1s.xls
 1997-01-03,ri_total,15395,millones de USD,FALSE,2026-12-07_2_1_1s.xls
 1997-01-07,ri_total,15348,millones de USD,FALSE,2026-12-07_2_1_1s.xls
@@ -20606,3 +20608,4 @@ fecha,serie,valor,unidad,provisional,archivo
 2026-12-01,ri_total,12345,millones de USD,TRUE,2026-12-07_2_1_1.xlsx
 2026-12-02,ri_total,12299,millones de USD,TRUE,2026-12-07_2_1_1.xlsx
 2026-12-03,ri_total,12386,millones de USD,TRUE,2026-12-07_2_1_1.xlsx
+2026-12-04,ri_total,12167,millones de USD,TRUE,2026-12-07_2_1_1.xlsx
