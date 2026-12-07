@@ -39,7 +39,7 @@ a{color:#2c5282}a:hover{color:#0d1e35}
 
 <section style="padding:16px;display:flex;flex-direction:column;gap:14px">
 <figure style="margin:0;background:#fff;border:1px solid #d0d8e4">
-<div style="padding:12px 14px;border-bottom:1px solid #d0d8e4"><h2 class="cond" style="margin:0;font-size:16px;font-weight:600;letter-spacing:0.04em">ÍNDICES DEL MERCADO</h2>
+<div style="padding:12px 14px;border-bottom:1px solid #d0d8e4"><h2 class="cond" style="margin:0;font-size:16px;font-weight:600;letter-spacing:0.04em">ÍNDICES</h2>
 <div class="mono" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #b0bccc;font-size:12px;text-align:center;margin-top:8px"><span style="padding:9px 0;background:#0d1e35;color:#fff">IBC</span><span style="padding:9px 0">FINANC.</span><span style="padding:9px 0">INDUST.</span></div></div>
 <div style="padding:12px 14px">
 <div style="display:flex;justify-content:flex-end;align-items:baseline"><label class="mono" style="display:flex;gap:6px;align-items:center;font-size:11px;color:#6b4c0e"><input type="checkbox" defaultChecked="{{true}}" style="accent-color:#c8973a;width:18px;height:18px">TC</label></div>
@@ -49,7 +49,7 @@ a{color:#2c5282}a:hover{color:#0d1e35}
 </figure>
 
 <figure style="margin:0;background:#fff;border:1px solid #d0d8e4">
-<div style="padding:12px 14px;border-bottom:1px solid #d0d8e4"><h2 class="cond" style="margin:0;font-size:16px;font-weight:600;letter-spacing:0.04em">ANÁLISIS POR ACCIÓN</h2>
+<div style="padding:12px 14px;border-bottom:1px solid #d0d8e4"><h2 class="cond" style="margin:0;font-size:16px;font-weight:600;letter-spacing:0.04em">ACCIÓN</h2>
 <label><span style="position:absolute;left:-9999px">Acción</span><select style="margin-top:8px;width:100%;height:44px;font:14px 'Noto Sans';border:1px solid #b0bccc;background:#fff;padding:0 8px"><option>BNC · Banco Nacional de Crédito</option></select></label>
 <div class="mono" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #b0bccc;font-size:12px;text-align:center;margin-top:8px"><span style="padding:9px 0;background:#0d1e35;color:#fff">USD</span><span style="padding:9px 0">BS</span><span style="padding:9px 0">CANT. Y OPS.</span></div></div>
 <div style="padding:12px 14px"><div style="font-size:11px;color:#3a5070">Precio y volumen en USD</div>
@@ -57,9 +57,9 @@ a{color:#2c5282}a:hover{color:#0d1e35}
 </figure>
 
 <div style="background:#fff;border:1px solid #d0d8e4">
-<div style="padding:12px 14px;border-bottom:1px solid #d0d8e4;display:flex;justify-content:space-between;align-items:center"><h2 class="cond" style="margin:0;font-size:16px;font-weight:600;letter-spacing:0.04em">RENDIMIENTO · MES</h2><span class="mono" style="font-size:11px;color:#5b6b80">USD</span></div>
+<div style="padding:12px 14px;border-bottom:1px solid #d0d8e4;display:flex;justify-content:space-between;align-items:center"><h2 class="cond" style="margin:0;font-size:16px;font-weight:600;letter-spacing:0.04em">RENDIMIENTO DEL MES</h2><span class="mono" style="font-size:11px;color:#5b6b80">USD</span></div>
 <sc-for list="{{rend}}" as="w" hint-placeholder-count="6"><div style="display:flex;justify-content:space-between;padding:9px 14px;border-top:1px solid #eef1f5"><span class="mono" style="font-weight:500">{{w.t}}</span><span class="mono" style="color:{{w.c}}">{{w.r}}</span></div></sc-for>
-<div style="padding:10px 14px;border-top:1px solid #d0d8e4;font-size:12px"><a href="#">Ver alzas, bajas y consulta de precios →</a></div>
+<div style="padding:10px 14px;border-top:1px solid #d0d8e4;font-size:12px"><a href="#">Ver alzas, bajas y precios →</a></div>
 </div>
 
 <div style="background:#fff;border:1px solid #d0d8e4;padding:12px 14px">
