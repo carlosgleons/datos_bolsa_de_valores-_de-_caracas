@@ -4,7 +4,19 @@
   </head>
   <body>
     <table>
-    <thead><tr><th>Fecha del Indicador</th><th>Banco</th><th>Compra</th><th>Venta</th></tr></thead>    <tbody> <tr class="odd"><td>04-12-2026</td><td>BBVA Provincial</td><td>935,6122</td><td>1094,4833</td> </tr>
+    <thead><tr><th>Fecha del Indicador</th><th>Banco</th><th>Compra</th><th>Venta</th></tr></thead>    <tbody> <tr class="odd"><td>08-12-2026</td><td>BBVA Provincial</td><td>936,9632</td><td>949,6405</td> </tr>
+ <tr class="even"><td>08-12-2026</td><td>Banco Mercantil</td><td>947,2937</td><td>982,6036</td> </tr>
+ <tr class="odd"><td>08-12-2026</td><td>Banesco</td><td>1073,7037</td><td>1093,3490</td> </tr>
+ <tr class="even"><td>08-12-2026</td><td>BanCaribe</td><td>1071,6356</td><td>1082,8344</td> </tr>
+ <tr class="odd"><td>08-12-2026</td><td>Banco Nacional de Crédito BNC</td><td>962,8659</td><td>1027,6885</td> </tr>
+ <tr class="even"><td>08-12-2026</td><td>Otras Instituciones</td><td>1042,3817</td><td>1041,9457</td> </tr>
+ <tr class="odd"><td>07-12-2026</td><td>BBVA Provincial</td><td>1102,7864</td><td>1152,4807</td> </tr>
+ <tr class="even"><td>07-12-2026</td><td>Banesco</td><td>1066,5609</td><td>1068,8807</td> </tr>
+ <tr class="odd"><td>07-12-2026</td><td>Banco Mercantil</td><td>958,8533</td><td>957,5198</td> </tr>
+ <tr class="even"><td>07-12-2026</td><td>N58 Banco Digital</td><td>935,4819</td><td>935,6222</td> </tr>
+ <tr class="odd"><td>07-12-2026</td><td>Bangente</td><td>1070,8802</td><td>1070,0000</td> </tr>
+ <tr class="even"><td>07-12-2026</td><td>Otras Instituciones</td><td>990,5264</td><td>1025,0547</td> </tr>
+ <tr class="odd"><td>04-12-2026</td><td>BBVA Provincial</td><td>935,6122</td><td>1094,4833</td> </tr>
  <tr class="even"><td>04-12-2026</td><td>N58 Banco Digital</td><td>935,2118</td><td>935,3520</td> </tr>
  <tr class="odd"><td>04-12-2026</td><td>Banesco</td><td>1052,3778</td><td>1042,2529</td> </tr>
  <tr class="even"><td>04-12-2026</td><td>Banco de Venezuela</td><td>934,3218</td><td>936,4200</td> </tr>
