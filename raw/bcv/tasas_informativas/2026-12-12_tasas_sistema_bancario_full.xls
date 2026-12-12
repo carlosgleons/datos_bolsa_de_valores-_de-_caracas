@@ -4,7 +4,13 @@
   </head>
   <body>
     <table>
-    <thead><tr><th>Fecha del Indicador</th><th>Banco</th><th>Compra</th><th>Venta</th></tr></thead>    <tbody> <tr class="odd"><td>10-12-2026</td><td>Banco Mercantil</td><td>978,4532</td><td>976,1545</td> </tr>
+    <thead><tr><th>Fecha del Indicador</th><th>Banco</th><th>Compra</th><th>Venta</th></tr></thead>    <tbody> <tr class="odd"><td>11-12-2026</td><td>Banco Mercantil</td><td>951,5073</td><td>948,2962</td> </tr>
+ <tr class="even"><td>11-12-2026</td><td>Banesco</td><td>1073,0450</td><td>1021,5003</td> </tr>
+ <tr class="odd"><td>11-12-2026</td><td>Banco Exterior</td><td>946,8247</td><td>1051,9151</td> </tr>
+ <tr class="even"><td>11-12-2026</td><td>BanCaribe</td><td>1086,5692</td><td>1097,1786</td> </tr>
+ <tr class="odd"><td>11-12-2026</td><td>Banco Nacional de Crédito BNC</td><td>948,9508</td><td>1026,5623</td> </tr>
+ <tr class="even"><td>11-12-2026</td><td>Otras Instituciones</td><td>951,9542</td><td>1034,0674</td> </tr>
+ <tr class="odd"><td>10-12-2026</td><td>Banco Mercantil</td><td>978,4532</td><td>976,1545</td> </tr>
  <tr class="even"><td>10-12-2026</td><td>Banesco</td><td>1029,6357</td><td>1062,3444</td> </tr>
  <tr class="odd"><td>10-12-2026</td><td>Banco Venezolano de Crédito</td><td>945,1787</td><td>978,3118</td> </tr>
  <tr class="even"><td>10-12-2026</td><td>Banco Nacional de Crédito BNC</td><td>985,4294</td><td>1023,5362</td> </tr>
