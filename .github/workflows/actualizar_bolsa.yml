@@ -46,6 +46,16 @@ jobs:
           ), repos = "https://cloud.r-project.org", Ncpus = 2)
         shell: Rscript {0}
 
+      # Boletines .dat ya descargados: así cada corrida solo baja los días
+      # nuevos. Es solo una copia de trabajo de GitHub; el script funciona
+      # igual sin ella (descarga lo que falte desde la BVC).
+      - name: Cache boletines BVC
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: bvc-dat-v1-${{ github.run_id }}
+          restore-keys: bvc-dat-v1-
+
       - name: Ejecutar actualizar_bolsa.R
         run: Rscript actualizar_bolsa.R
 

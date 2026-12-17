@@ -58,7 +58,11 @@ archivos_existentes <- list.files(folder_dat, pattern = "^diario\\d{8}\\.dat$")
 fechas_existentes   <- archivos_existentes |>
   str_remove_all("^diario|\\.dat$") |>
   ymd()
-fechas_existentes <- fechas_existentes[!is.na(fechas_existentes)]
+# Un archivo vacío marca un día sin datos (feriado). Los de las últimas dos
+# semanas se vuelven a intentar, por si la BVC publicó el boletín con retraso.
+vacio_reciente <- file.size(file.path(folder_dat, archivos_existentes)) == 0 &
+  fechas_existentes >= fecha_ayer - 14
+fechas_existentes <- fechas_existentes[!is.na(fechas_existentes) & !vacio_reciente]
 
 fechas_a_cubrir  <- seq(from = fecha_inicio_corte + 1, to = fecha_ayer, by = "day")
 fechas_faltantes <- as.Date(setdiff(fechas_a_cubrir, fechas_existentes))
@@ -81,12 +85,24 @@ descargar_dat <- function(fecha) {
       file.create(dest)
       message("Sin datos (feriado/mercado cerrado): ", format(fecha, "%Y-%m-%d"))
     }
+    TRUE
   }, error = function(e) {
     message("Error red: ", format(fecha, "%Y-%m-%d"), " — ", e$message)
+    FALSE
   })
 }
 
-walk(fechas_faltantes, descargar_dat)
+# Si la BVC no responde a varios intentos seguidos, se detiene sin tocar los
+# CSV: los datos publicados quedan como estaban hasta la próxima corrida.
+max_errores_seguidos <- 5
+errores_seguidos <- 0
+for (f in as.list(fechas_faltantes)) {
+  errores_seguidos <- if (descargar_dat(f)) 0 else errores_seguidos + 1
+  if (errores_seguidos >= max_errores_seguidos) {
+    stop("La BVC no responde (", max_errores_seguidos,
+         " descargas seguidas fallaron). No se modificó ningún archivo.")
+  }
+}
 
 # ==============================================================================
 # === 3. TICKERS Y SPLITS

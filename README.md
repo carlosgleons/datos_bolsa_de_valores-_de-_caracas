@@ -152,7 +152,9 @@ Two GitHub Actions workflows do everything on their own:
 - `.github/workflows/actualizar_bolsa.yml`: BVC data.
 - `.github/workflows/actualizar_bcv.yml`: BCV data. It runs the tests before updating.
 
-If a source fails, the previous data is kept and the error is recorded in the run log.
+If a source fails, the previous data is kept and the error is recorded in the run log. If the BVC does not respond to 5 downloads in a row, the run stops without changing anything.
+
+The BVC download is incremental: it only fetches the bulletins missing from `data/raw/`. On GitHub that folder is cached between runs. Running the script for the first time downloads everything since 2022.
 
 ### Code layout
 

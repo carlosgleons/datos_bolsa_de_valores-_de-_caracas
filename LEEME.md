@@ -152,7 +152,9 @@ Dos flujos de GitHub Actions hacen todo solos:
 - `.github/workflows/actualizar_bolsa.yml`: datos de la BVC.
 - `.github/workflows/actualizar_bcv.yml`: datos del BCV. Corre las pruebas antes de actualizar.
 
-Si una fuente falla, se conservan los datos anteriores y el error queda en el registro de la corrida.
+Si una fuente falla, se conservan los datos anteriores y el error queda en el registro de la corrida. Si la BVC no responde a 5 descargas seguidas, la corrida se detiene sin modificar nada.
+
+La descarga de la BVC es incremental: solo baja los boletines que faltan en `data/raw/`. En GitHub esa carpeta se guarda en caché entre corridas. Quien corre el script por primera vez descarga todo desde 2022.
 
 ### Estructura del código
 
