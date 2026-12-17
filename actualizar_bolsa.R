@@ -261,9 +261,11 @@ df_indices_raw <- map_dfr(data_raw, "indices")
 df_ops_raw <- map_dfr(data_raw, "resumen") |>
   filter(Ticker %in% tickers)
 
-# Aviso: tickers que aparecen en los boletines pero no en TKR.csv (por
-# ejemplo, una emisión recién inscrita). No se incluyen hasta agregarlos.
-tickers_nuevos <- setdiff(unique(map_dfr(data_raw, "precios")$Ticker), c(tickers, ""))
+# Aviso: tickers negociados en los últimos 30 días que no están en TKR.csv
+# (por ejemplo, una emisión recién inscrita). No se incluyen hasta agregarlos.
+tickers_nuevos <- map_dfr(data_raw, "precios") |>
+  filter(Fecha >= fecha_ayer - 30) |>
+  pull(Ticker) |> unique() |> setdiff(c(tickers, ""))
 if (length(tickers_nuevos) > 0) {
   message("AVISO: tickers en los boletines que no están en TKR.csv: ",
           paste(sort(tickers_nuevos), collapse = ", "))
